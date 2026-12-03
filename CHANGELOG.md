@@ -1,5 +1,14 @@
 # Changes
 
+## v0.11.1-rc1
+
+Fixes [issue #1](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues/1).
+
+- Outer Heaven: with wide-scene costumes on, the seated patrons now keep their heads and upper bodies. The PC Engine draws those parts as sprites; the earlier conversion copied only its background layer. Seated views now use the PC Engine sprite frames.
+- Lisa: the Act 2 recap reuses her artwork from a second file. That copy stayed censored. The Lisa choice now restores both copies.
+
+With wide-scene costumes on, a guest group whose own choice is off now keeps its seated view and does not turn when spoken to. Selections with both the wide crowd and Lisa off keep their v0.11.0-rc1 output.
+
 ## v0.11.0-rc1
 
 Snatcher Patcher adds twelve individual controls: database chronology, Moscow, newspaper, Neo Kobe, five paired guest groups, wide-scene costumes, Alice and Lisa. All 4,096 target hashes are recorded. Every one of the sixteen earlier configurations retains its exact game bytes.

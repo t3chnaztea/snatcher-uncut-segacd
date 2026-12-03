@@ -29,8 +29,8 @@ class InstallError(ValueError):
 class Release:
     size: int = 131744928
     source_sha1: str = '1f4164205ed736a0d9a03eb7972868e9aa737d35'
-    target_sha256: str = 'f543ea684608ab9c706be6f7e6ff9ba4408feb25e3a3bc4e1fa7ba4038aa5aba'
-    patch_sha256: str = '1485cc915dc0d2629049f7abcb8f724f608a8205c89456ad534acf2d26ac09a4'
+    target_sha256: str = 'a663396026ce71653e0b4beb0b14641edf64f0302d93c28df54de2e2423f04cd'
+    patch_sha256: str = '770ca5f696b41db1a2c704fb4f416a6c380eca2e10da7454f6649e2663741593'
 
 
 RELEASE = Release()

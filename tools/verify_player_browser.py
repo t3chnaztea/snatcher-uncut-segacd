@@ -14,7 +14,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 TRACK_BYTES = 131744928
-TARGET = "f543ea684608ab9c706be6f7e6ff9ba4408feb25e3a3bc4e1fa7ba4038aa5aba"
+TARGET = "a663396026ce71653e0b4beb0b14641edf64f0302d93c28df54de2e2423f04cd"
 
 
 def file_hash(path: Path, start: int = 0, end: int | None = None) -> str:

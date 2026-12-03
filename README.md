@@ -27,8 +27,8 @@ Choose your restorations with **Snatcher Patcher**. Start with a preset or pick 
 
 
 <p align="center">
-  <a href="https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.0-rc1/snatcher-uncut-player-v0.11.0-rc1.zip"><strong>Download Snatcher Patcher</strong></a><br>
-  Free · v0.11.0-rc1 · 12 choices · You'll need your own USA disc dump<br>
+  <a href="https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.1-rc1/snatcher-uncut-player-v0.11.1-rc1.zip"><strong>Download Snatcher Patcher</strong></a><br>
+  Free · v0.11.1-rc1 · 12 choices · You'll need your own USA disc dump<br>
   The default restoration worked on my U.S. Genesis Model 2 with a Mega EverDrive Pro.<br>Other combinations have not been tested on the console.<br><br>
   <a href="#see-the-changes">See the changes</a>
 </p>
@@ -99,7 +99,7 @@ Game comparisons use actual emulator captures from graphics QA. Crops remove emp
 
 ![Snatcher Patcher with presets, twelve individual choices and numbered BIN/CUE steps.](media/assets/patcher-desktop.png)
 
-1. [Download the player ZIP](https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.0-rc1/snatcher-uncut-player-v0.11.0-rc1.zip). Extract the entire folder.
+1. [Download the player ZIP](https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.1-rc1/snatcher-uncut-player-v0.11.1-rc1.zip). Extract the entire folder.
 2. Open `browser/index.html` in your browser.
 3. Under **01 · Restoration settings**, choose a preset. Open **Fine-tune dates and cameo groups** for individual choices.
 4. Under **02 · Original disc BIN**, choose your untouched USA BIN. Under **03 · Matching CUE**, choose the CUE from the same dump.
@@ -116,7 +116,7 @@ Your files stay on your computer. Snatcher Patcher verifies the original data, s
 
 ## Testing
 
-The default build is byte-identical to the earlier accepted release. Automated Genesis Plus GX tests reached the ending and credits. They covered required fights, transitions and a normal save followed by shutdown, fresh boot and loading from the game menu. Act 1 started from cold boot; the later tests continued from an Act 2 checkpoint. All 20 audio tracks and pregaps stayed byte-identical to the original dump.
+v0.11.1-rc1 fixes the Outer Heaven crowd and the Act 2 recap of Lisa. Those two files differ from v0.11.0-rc1; the rest of the default game is unchanged. Automated Genesis Plus GX tests reached the ending and credits. They covered required fights, transitions and a normal save followed by shutdown, fresh boot and loading from the game menu. Act 1 started from cold boot; the later tests continued from an Act 2 checkpoint. All 20 audio tracks and pregaps stayed byte-identical to the original dump.
 
 All 4,096 data-track targets passed independent checks and Chromium composition. Firefox and WebKit each passed 256 pairwise compositions. The browser matrix passed 192 complete disc downloads. The offline matrix passed 256 installs across four layouts. All 64 guest/crowd combinations passed 448 fresh native captures. A fresh source build reproduced every patch and target hash. These checks do not mean every combination received a new full-game playthrough.
 

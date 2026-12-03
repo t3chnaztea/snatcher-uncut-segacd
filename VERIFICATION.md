@@ -4,10 +4,10 @@
 
 Twelve controls provide 4,096 selections. The original-disc selection needs no patch, input read or download. The other selections use combinations of 70 source-relative VCDIFF components. [profiles.json](profiles.json) records component hashes, owned sectors and every expected data-track hash.
 
-All sixteen configurations from v0.10.0-rc1 retain their exact game output. The default remains the earlier accepted game:
+v0.11.1-rc1 changes two families. Every selection with wide-scene costumes on now shows the PC Engine seated crowd (DATA_O0). Every selection with Lisa on now also restores the Act 2 recap copy of her artwork (DATA_H09). Selections with both off keep their v0.11.0-rc1 output. The default target is:
 
-- Track 1 SHA256: `f543ea684608ab9c706be6f7e6ff9ba4408feb25e3a3bc4e1fa7ba4038aa5aba`.
-- Whole BIN with the reference audio: `5b502e0a5b52175ebc16d66b88078ce22d652e9fb38e1250bde9b2774561e7bd`.
+- Track 1 SHA256: `a663396026ce71653e0b4beb0b14641edf64f0302d93c28df54de2e2423f04cd`.
+- Whole BIN with the reference audio: `cecd268974dd02db7be24332a11e3f6f24c6395f11ae68c717d22d846b024af8`.
 
 Different audio dumps can produce different whole-disc hashes. The selected data-track checksum identifies the restoration.
 
@@ -15,9 +15,9 @@ Different audio dumps can produce different whole-disc hashes. The selected data
 
 The build derives six families: database dates, Moscow/newspaper captions, Neo Kobe caption, guest views/wide crowd, Alice, and Lisa. Their 76 local states include six shared original states and 70 active components. Each component decodes against the original Track 1 into a compact concatenation of owned sectors.
 
-An independent verifier checked all 56,014 source sectors, 70 decoded components, 6,860 active-family asset comparisons, 535 distinct component-sector parity proofs, and all 4,096 final hashes. It independently placed file bytes and directory-size fields rather than calling the build's overlay function. All sixteen legacy target hashes match.
+An independent verifier checked all 56,014 source sectors, 70 decoded components, 6,860 active-family asset comparisons, 570 distinct component-sector parity proofs, and all 4,096 final hashes. It independently placed file bytes and directory-size fields rather than calling the build's overlay function. All sixteen legacy target hashes match.
 
-The families own 54 disjoint sectors. Alice alone includes its approved extra sector and ISO directory-size change. Duplicate or overlapping ownership, out-of-range sectors, incorrect lengths, changed patches, wrong source and wrong final hashes are rejected. Unchanged portions remain source-exact.
+The families own 58 disjoint sectors. Alice alone includes its approved extra sector and ISO directory-size change. Duplicate or overlapping ownership, out-of-range sectors, incorrect lengths, changed patches, wrong source and wrong final hashes are rejected. Unchanged portions remain source-exact.
 
 ## Browser matrix
 
@@ -48,9 +48,11 @@ Real CLI checks covered settings files, portable codes, legacy configurable-rele
 
 ## Guest-view runtime checks
 
-All 64 combinations of the five guest groups and wide crowd passed resource limits, source guards and independent pose raster comparisons. Selected rear/front poses equal the accepted restoration. Disabled poses equal the original. Dancer/light animation, protected architecture, palette indices, opacity and priority checks passed.
+All 64 combinations of the five guest groups and wide crowd passed resource limits, source guards and independent pose raster comparisons. Selected rear/front poses equal the accepted restoration. With the wide crowd off, disabled poses equal the original. With the wide crowd on, every seated patron rests on its PC Engine view, and a disabled guest keeps that view in place of its turn. Dancer/light animation, protected architecture, palette indices, opacity and priority checks passed.
 
-Fresh native QA captured seven views per combination: 448 captures, including Miss Money's rear view. Each capture checked the complete loaded DATA_O0 module, SP13 text pool, visible object/frame-table/sprite pointers and media binding. All 20 audio tracks stayed original. Independent composition matched all 64 baseline Track 1 and whole-BIN hashes.
+v0.11.1-rc1 fixes the seated crowd (issue #1). Genesis Plus GX renders of the complete restoration matched the PC Engine seated crowd. Turning each of the five guests changed no pixels outside that guest. The worst frame uses 39 sprites, 13 per scanline and 208 pixels per scanline, inside the 64, 16 and 256 limits. The 32 wide-crowd-off states produce the same DATA_O0 bytes as v0.11.0-rc1. The Lisa recap (DATA_H09 program 13) renders pixel-identical to the restored crime scene.
+
+Before v0.11.1-rc1, fresh native QA captured seven views per combination: 448 captures, including Miss Money's rear view. Those captures were not repeated for the crowd fix. Each capture checked the complete loaded DATA_O0 module, SP13 text pool, visible object/frame-table/sprite pointers and media binding. All 20 audio tracks stayed original. Independent composition matched all 64 baseline Track 1 and whole-BIN hashes.
 
 These use documented graphics QA prefixes. They do not establish a natural story route or visibly displayed dialogue for every setting. The wide crowd is its own source-bound restoration; it is not assigned to the five interactive identities by proximity.
 
@@ -58,7 +60,7 @@ These use documented graphics QA prefixes. They do not establish a natural story
 
 The date controls select existing approved database and caption records. All 26 database chronology records stay together. Both printed newspaper dates stay together. Alice's animation and required timing remain paired. Lisa's artwork is independent.
 
-Earlier source-bound opening, date-window, Alice and Lisa checks remain evidence for those exact assets. The default game is byte-identical to the earlier build that reached the ending, all nine credit programs, required fights, transitions, normal saving, shutdown and a fresh game-menu load. Act 1 began from cold boot; later testing continued from an accepted Act 2 checkpoint.
+Earlier source-bound opening, date-window and Alice checks remain evidence for those exact assets. Apart from the crowd and the Lisa recap, the default game matches the earlier build that reached the ending, all nine credit programs, required fights, transitions, normal saving, shutdown and a fresh game-menu load. Act 1 began from cold boot; later testing continued from an accepted Act 2 checkpoint.
 
 The default restoration worked on a U.S. Genesis Model 2 with a Mega EverDrive Pro. That report does not establish a full console playthrough or console save/load acceptance. Other selections have no console acceptance. There is no claim of thousands of new full-game playthroughs, new variant CHD checks or new Mega EverDrive package checks.
 

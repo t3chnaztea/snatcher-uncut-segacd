@@ -12,7 +12,7 @@ import re
 from patch_profiles import (DATE_TEXT_ROWS, SOURCE_TRACK_BYTES, SOURCE_TRACK_SHA1,
                             SOURCE_TRACK_SHA256, ACCEPTED_TRACK_SHA256)
 
-VERSION = 'v0.11.0-rc1'
+VERSION = 'v0.11.1-rc1'
 SETTING_KEYS = ('database_dates', 'moscow_date', 'newspaper_date', 'neokobe_date',
                 'mask_rider', 'cornelius', 'alyen', 'miss_money', 'h2o_gulliver',
                 'alice', 'lisa', 'bar_background')

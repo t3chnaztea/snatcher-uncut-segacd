@@ -14,7 +14,7 @@ from patch_profiles import load_registry, DEFAULT_PROFILE_ID
 from patch_choices import load_registry as load_choices_registry
 
 ENGINE_COMMIT = "4f17297cd1dc0835a0b0747497fa15f5f63f1623"
-PATCH_SHA256 = "1485cc915dc0d2629049f7abcb8f724f608a8205c89456ad534acf2d26ac09a4"
+PATCH_SHA256 = "770ca5f696b41db1a2c704fb4f416a6c380eca2e10da7454f6649e2663741593"
 
 
 def assemble(engine: Path, patch: Path | None, output: Path, registry: Path | None = None, media: Path | None = None) -> dict:

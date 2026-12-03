@@ -97,7 +97,7 @@ def build_profile(profile, folder, source, source_cue, source_track, accepted_de
     if profile.no_patch and (target_hash!=profiles.SOURCE_TRACK_SHA256 or sha(binary)!=sha(original)):
         raise ValueError('No-patch profile differs from original source')
     if profile.id==profiles.DEFAULT_PROFILE_ID:
-        if target_hash!=profiles.ACCEPTED_TRACK_SHA256 or sha(binary)!='5b502e0a5b52175ebc16d66b88078ce22d652e9fb38e1250bde9b2774561e7bd':
+        if target_hash!=profiles.ACCEPTED_TRACK_SHA256 or sha(binary)!='cecd268974dd02db7be24332a11e3f6f24c6395f11ae68c717d22d846b024af8':
             raise ValueError('Default profile differs from accepted release')
     artifacts=dict(bin=record(binary),cue=record(cue),track01=record(target),source_track01=record(source_track))
     if not profile.no_patch:
