@@ -17,7 +17,7 @@ import scd_text
 import verify_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
-CHANGED = {'DATA_D0.BIN', 'DATA_D1.BIN', 'DATA_F0.BIN', 'DATA_G0.BIN',
+CHANGED = {'DATA_D0.BIN', 'DATA_D1.BIN', 'DATA_F0.BIN', 'DATA_G0.BIN', 'DATA_H09.BIN',
            'DATA_O0.BIN', 'SP04.BIN', 'SP05.BIN', 'SP13.BIN', 'SP25.BIN',
            'SUBCODE.BIN'}
 

@@ -21,7 +21,7 @@ GROUP_FILES = {
     'dates': {'SP04.BIN','SP05.BIN','DATA_D0.BIN','DATA_D1.BIN'},
     'cameos': {'DATA_O0.BIN','SP13.BIN','SUBCODE.BIN'},
     'alice': {'DATA_G0.BIN','SP25.BIN'},
-    'lisa': {'DATA_F0.BIN'},
+    'lisa': {'DATA_F0.BIN','DATA_H09.BIN'},
 }
 PROFILE_IDS = tuple(f'd{d}-c{c}-a{a}-l{l}' for d in range(2) for c in range(2)
                     for a in range(2) for l in range(2))

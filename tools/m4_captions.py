@@ -268,6 +268,51 @@ def _row_patch(source,row,root):
             if blob[start:end]!=result[start:end]:raise ValueError('Unapproved palette changed')
     return bytes(result),dict(id=row['id'],file=row['file'],source_sha1=digest(blob),output_sha1=digest(result),program=row['program'],resources=resources,visual=visual,unapproved_resources_unchanged=True,control_programs_unchanged=True,animation_graph_unchanged=True,frame_tables_unchanged=True,palettes_unchanged=True,inventory_errors=0),oldim,newim
 
+def _transfers(blob,meta,sequence):
+    """Decoded hash and VRAM destination of every stream a program loads."""
+    return sorted((s['sha1'],r['vram'])for s in meta['streams']for r in s['references']if r.get('sequence')==sequence)
+
+def _validate_mirror(source,row,mirror):
+    blob,meta=_load_manifest(source,mirror['file']);pblob,pmeta=_load_manifest(source,row['file'])
+    if digest(blob)!=mirror['source_sha1']:raise ValueError('Mirror source hash mismatch')
+    streams={s['offset']:s for s in meta['streams']};primary={r['offset']:r for r in row['resources']}
+    if sorted(r['primary_offset']for r in mirror['resources'])!=sorted(primary):raise ValueError('Mirror must cover every approved resource')
+    for guard in mirror['resources']:
+        stream=streams.get(guard['offset']);source_guard=primary[guard['primary_offset']]
+        if stream is None or stream['end']!=guard['end'] or stream['references']!=guard['references']:raise ValueError('Mirror resource consumers changed')
+        if guard['end']-guard['offset']!=source_guard['end']-source_guard['offset']:raise ValueError('Mirror resource capacity differs')
+        if (guard['decoded_sha1'],guard['encoded_sha1'])!=(source_guard['decoded_sha1'],source_guard['encoded_sha1']):raise ValueError('Mirror resource is not the approved art')
+        if digest(blob[guard['offset']:guard['end']])!=guard['encoded_sha1']:raise ValueError('Mirror resource hash mismatch')
+    # The mirror program must load exactly the primary program's assets and
+    # main palette, so the approved conversion renders identically.
+    if _transfers(blob,meta,mirror['program'])!=_transfers(pblob,pmeta,row['program']):raise ValueError('Mirror program assets differ')
+    _,pals=scd_gfx.palette(blob,meta['sequences'][mirror['program']]['commands']);_,ppals=scd_gfx.palette(pblob,pmeta['sequences'][row['program']]['commands'])
+    main=lambda data,p:[data[x['offset']:x['offset']+x['count']*2]for x in p if (x['destination'],x['count'])==(16,48)]
+    if not main(pblob,ppals) or main(blob,pals)!=main(pblob,ppals):raise ValueError('Mirror main palette differs')
+    return blob,meta
+
+def _mirror_patch(source,row,mirror,primary_result,primary_report):
+    """Copy the approved converted streams into a byte-identical second copy."""
+    blob,meta=_validate_mirror(source,row,mirror);result=bytearray(blob);resources=[]
+    for guard in mirror['resources']:
+        poff=guard['primary_offset'];pend=next(r['end']for r in row['resources']if r['offset']==poff)
+        result[guard['offset']:guard['end']]=primary_result[poff:pend]
+        stream=next(s for s in meta['streams']if s['offset']==guard['offset'])
+        old=scd_gfx.stream_bytes(blob,stream);new=scd_gfx.stream_bytes(result,stream)
+        if new==old:continue
+        converted=next(r for r in primary_report['resources']if r['offset']==poff)
+        resources.append(dict(offset=guard['offset'],end=guard['end'],primary_offset=poff,decoded_size=len(new),old_decoded_sha1=digest(old),new_decoded_sha1=digest(new),capacity=converted['capacity'],encoded_size=converted['encoded_size'],references=stream['references']))
+    for s in meta['streams']:
+        if s['offset']not in {g['offset']for g in mirror['resources']} and scd_gfx.stream_bytes(result,s)!=scd_gfx.stream_bytes(blob,s):raise ValueError('Unapproved decoded asset changed')
+    newseq,newstreams,errors=scd_gfx.inventory(bytes(result),mirror['file'])
+    if errors or newseq!=meta['sequences'] or len(newstreams)!=len(meta['streams']):raise ValueError('Mirror graphics inventory changed')
+    if scd_gfx.animation_inventory(blob,newseq)!=scd_gfx.animation_inventory(bytes(result),newseq):raise ValueError('Animation control graph changed')
+    if scd_gfx.frame_inventory(blob,newseq)!=scd_gfx.frame_inventory(bytes(result),newseq):raise ValueError('Frame table changed')
+    for seq in newseq:
+        for pal in scd_gfx.palette(blob,seq['commands'])[1]:
+            if blob[pal['offset']:pal['offset']+pal['count']*2]!=result[pal['offset']:pal['offset']+pal['count']*2]:raise ValueError('Unapproved palette changed')
+    return bytes(result),dict(id=row['id'],file=mirror['file'],mirror_of=row['file'],program=mirror['program'],source_sha1=digest(blob),output_sha1=digest(bytes(result)),resources=resources,unapproved_resources_unchanged=True,control_programs_unchanged=True,animation_graph_unchanged=True,frame_tables_unchanged=True,palettes_unchanged=True,inventory_errors=0)
+
 def _validate_catalogue(source,rows,root):
     """Validate inactive rows too; selection never waives source/donor guards."""
     for row in rows:
@@ -284,6 +329,7 @@ def _validate_catalogue(source,rows,root):
                 raise ValueError('Graphics resource hash mismatch')
         if not 0<=row['program']<len(meta['sequences']):raise ValueError('Invalid still-art program')
         if 'pce' in row:_pce_image(root,row['pce'])
+        for mirror in row.get('mirrors',[]):_validate_mirror(source,row,mirror)
 
 def apply(source,output,evidence,profile=None):
     selected=get_profile(profile)
@@ -296,12 +342,16 @@ def apply(source,output,evidence,profile=None):
     outputs={};reports=[];images=[];seen=defaultdict(set)
     for row in patch['rows']:
         if row['id'] not in selected.art_rows:continue
-        result,report,oldim,newim=_row_patch(source,row,root);name=row['file'];old=(source/name).read_bytes();dest=outputs.setdefault(name,bytearray(old))
-        for n,(a,b)in enumerate(zip(old,result)):
-            if a!=b:
-                if n in seen[name]:raise ValueError('Still-art rows overlap')
-                seen[name].add(n);dest[n]=b
-        reports.append(report);images.append((row['id'],oldim,newim))
+        result,report,oldim,newim=_row_patch(source,row,root);parts=[(row['file'],result,report)]
+        for mirror in row.get('mirrors',[]):parts.append((mirror['file'],)+_mirror_patch(source,row,mirror,result,report))
+        for name,result,part in parts:
+            old=(source/name).read_bytes();dest=outputs.setdefault(name,bytearray(old))
+            for n,(a,b)in enumerate(zip(old,result)):
+                if a!=b:
+                    if n in seen[name]:raise ValueError('Still-art rows overlap')
+                    seen[name].add(n);dest[n]=b
+            reports.append(part)
+        images.append((row['id'],oldim,newim))
     output.mkdir(parents=True,exist_ok=True);evidence.mkdir(parents=True,exist_ok=True)
     for name,data in outputs.items():(output/name).write_bytes(data)
     for ident,old,new in images:

@@ -8,7 +8,7 @@ const SnatcherChoices = (() => {
     ['city', ['neokobe_date'], ['DATA_D0.BIN']],
     ['cameos', [...KEYS.slice(4,9),'bar_background'], ['DATA_O0.BIN','SP13.BIN','SUBCODE.BIN']],
     ['alice', ['alice'], ['DATA_G0.BIN','SP25.BIN']],
-    ['lisa', ['lisa'], ['DATA_F0.BIN']]
+    ['lisa', ['lisa'], ['DATA_F0.BIN','DATA_H09.BIN']]
   ];
   const CHOICE_COUNT=1<<KEYS.length;
   const DEFAULT_CHOICE_ID='x'+(CHOICE_COUNT-1).toString(16).padStart(3,'0');

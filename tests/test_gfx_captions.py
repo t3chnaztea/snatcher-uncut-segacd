@@ -20,7 +20,7 @@ def test_still_art_preserves_every_unapproved_resource_and_control(workspace):
     report=art.apply(SOURCE,workspace/'output',workspace/'evidence')
     assert report['status']=='pass'
     assert {r['id']for r in report['rows']}=={'GFX-005','TEXT-034','TEXT-035','TEXT-036'}
-    assert set(report['changed_files'])=={'DATA_D0.BIN','DATA_D1.BIN','DATA_F0.BIN'}
+    assert set(report['changed_files'])=={'DATA_D0.BIN','DATA_D1.BIN','DATA_F0.BIN','DATA_H09.BIN'}
     for name in report['changed_files']:
         old=(SOURCE/name).read_bytes();new=(workspace/'output'/name).read_bytes()
         assert len(old)==len(new)

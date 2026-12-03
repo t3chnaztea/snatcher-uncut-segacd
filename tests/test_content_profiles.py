@@ -20,7 +20,7 @@ GROUPS={
     'dates': {'SP04.BIN','SP05.BIN','DATA_D0.BIN','DATA_D1.BIN'},
     'cameos': {'DATA_O0.BIN','SP13.BIN','SUBCODE.BIN'},
     'alice': {'DATA_G0.BIN','SP25.BIN'},
-    'lisa': {'DATA_F0.BIN'},
+    'lisa': {'DATA_F0.BIN','DATA_H09.BIN'},
 }
 ALL_IDS=tuple(f'd{d}-c{c}-a{a}-l{l}' for d in (0,1) for c in (0,1) for a in (0,1) for l in (0,1))
 

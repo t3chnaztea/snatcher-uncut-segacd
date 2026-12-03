@@ -46,7 +46,45 @@
         ],
         "image_rgb_sha1": "d2a4883a61ac04a9f773197ab6b82d81e1cfd4a5"
       },
-      "recipe": "Convert matched PCE corpse region x32..224/y32..136 into unchanged per-cell Sega palette; leave outside region exact"
+      "recipe": "Convert matched PCE corpse region x32..224/y32..136 into unchanged per-cell Sega palette; leave outside region exact",
+      "mirrors": [
+        {
+          "file": "DATA_H09.BIN",
+          "source_sha1": "0a7e8c3a38dbe0acb54c68d1844c3ac97ad76ff1",
+          "program": 13,
+          "use": "SP20 Act 2 recap reuses the corpse art",
+          "resources": [
+            {
+              "offset": 80400,
+              "end": 84106,
+              "primary_offset": 94786,
+              "decoded_sha1": "b34bd9272962172f3e83287b0fe7bf78b92f1da6",
+              "encoded_sha1": "41708d84d37070ab6e777f93828403007ce38836",
+              "references": [
+                {
+                  "sequence": 13,
+                  "record": 14122,
+                  "vram": 8192
+                }
+              ]
+            },
+            {
+              "offset": 133554,
+              "end": 134162,
+              "primary_offset": 94178,
+              "decoded_sha1": "e4f9cf66706ff1393f680d35c9de1a63fcff2205",
+              "encoded_sha1": "3095eb970862f4f7c15d88ff24e1661f433d9332",
+              "references": [
+                {
+                  "sequence": 13,
+                  "record": 14138,
+                  "vram": 49152
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "TEXT-034",

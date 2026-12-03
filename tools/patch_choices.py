@@ -29,7 +29,7 @@ FAMILIES = (
     ('city', ('neokobe_date',), ('DATA_D0.BIN',)),
     ('cameos', CAMEO_KEYS + ('bar_background',), ('DATA_O0.BIN','SP13.BIN','SUBCODE.BIN')),
     ('alice', ('alice',), ('DATA_G0.BIN','SP25.BIN')),
-    ('lisa', ('lisa',), ('DATA_F0.BIN',)),
+    ('lisa', ('lisa',), ('DATA_F0.BIN','DATA_H09.BIN')),
 )
 FAMILY_MAP = {name:(keys,files) for name,keys,files in FAMILIES}
 SOURCE = dict(track1_bytes=SOURCE_TRACK_BYTES, track1_sha1=SOURCE_TRACK_SHA1,

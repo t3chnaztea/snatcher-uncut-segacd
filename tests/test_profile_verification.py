@@ -65,7 +65,7 @@ def trees(tmp_path):
     source,accepted,canonical=[tmp_path/n for n in ('source','accepted','canonical')]
     for p in (source,accepted,canonical):p.mkdir()
     changed=set().union(*matrix.GROUP_FILES.values())
-    names=changed|{'_boot.bin'}|{f'UNCHANGED{i:02}.BIN' for i in range(87)}
+    names=changed|{'_boot.bin'}|{f'UNCHANGED{i:02}.BIN' for i in range(98-1-len(changed))}
     assert len(names)==98
     for n in names:
         original=('source '+n).encode();restored=('accepted '+n).encode() if n in changed else original

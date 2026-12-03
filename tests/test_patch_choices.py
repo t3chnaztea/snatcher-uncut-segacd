@@ -47,6 +47,7 @@ def test_every_selection_keeps_logical_dependencies():
         assert ('SP25.BIN' in selected.changed_files)==selected.alice
         assert ('DATA_G0.BIN' in selected.changed_files)==selected.alice
         assert ('DATA_F0.BIN' in selected.changed_files)==selected.lisa
+        assert ('DATA_H09.BIN' in selected.changed_files)==selected.lisa
         assert selected.no_patch==(mask==0)
     assert len(ids)==4096
 
