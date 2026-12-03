@@ -1,13 +1,17 @@
 # Snatcher Uncut v0.11.1-rc1
 
-This release candidate fixes two bugs reported in issue #1.
+Fixes the Outer Heaven crowd and Lisa's Act 2 flashback ([#1](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues/1)).
 
-With wide-scene costumes on, Outer Heaven patrons were missing heads and body parts. The PC Engine draws those parts as sprites, and the earlier conversion copied only the background. The seated crowd now uses the PC Engine sprite frames. With the wide crowd on, a guest group whose own choice is off keeps its seated view and does not turn when spoken to.
+- With wide-scene costumes on, the seated Outer Heaven patrons have their heads and upper bodies back. They now use the PC Engine sprite frames.
+- Lisa's Act 2 flashback shows the restored artwork. The game keeps a second copy of that picture, and the Lisa choice now restores both.
+- Selections with the wide crowd and Lisa both off produce the same game as v0.11.0-rc1. Every other selection, including the default, has a new target hash.
 
-Lisa's artwork was still censored in the Act 2 flashback. The game keeps a second copy of that picture for the recap. The Lisa choice now restores both copies.
+Re-patch your untouched USA dump. Don't apply this over a BIN you already patched. Extract the player ZIP, open `browser/index.html` and pick your untouched USA BIN and CUE. It runs locally. The included Python/xdelta3 installer handles split-track layouts.
 
-Selections with both the wide crowd and Lisa off produce the same game as v0.11.0-rc1. Other selections, including the default, have new target hashes. Patch your untouched USA dump again; do not apply this patch over an earlier patched BIN.
+## Known issues
 
-Extract the player ZIP and open `browser/index.html`. Use your own untouched USA BIN and CUE. The tool runs locally. The included Python/xdelta3 installer also supports split-track layouts.
+- With wide-scene costumes on, a guest group whose own choice is off keeps its seated view and doesn't turn when you talk to it. Its Sega CD turn art doesn't fit in the scene file anymore.
+- New combinations have no console testing. Before this fix, the default worked on a U.S. Genesis Model 2 with a Mega EverDrive Pro.
+- English voices, music, expanded Act 3, adult ages and earlier exclusions are unchanged.
 
-English voices, music, expanded Act 3, adult ages and prior exclusions remain unchanged. New combinations have no console acceptance. Read INSTALL.md, VERIFICATION.md and KNOWN-ISSUES.md in the player ZIP. Earlier releases and assets remain available.
+INSTALL.md, VERIFICATION.md and KNOWN-ISSUES.md are in the player ZIP.
