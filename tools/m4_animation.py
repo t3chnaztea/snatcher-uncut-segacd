@@ -184,6 +184,13 @@ def dog(old,user,evidence):
 
 CAMEO_GROUPS={'mask_rider':18,'cornelius':21,'alyen':19,'miss_money':20,'h2o_gulliver':17}
 CAMEO_FRAMES={18:(31,),21:(32,),19:(35,),20:(33,36),17:(34,)}
+# PCE draws each seated patron's resting head as a sprite (initial script
+# frame), not in the background layer. Sega CD flattened its own heads into the
+# background and hides these groups at rest (break token 0x97). The converted
+# wide crowd therefore needs these PCE resting frames as the groups' rest views.
+# Miss Money already rests on a sprite frame (36); her selected rear view is
+# the same PCE frame, so she needs a separate rest view only when unselected.
+CROWD_REST_FRAMES={18:[(19,10)],21:[(18,8)],19:[(21,14)],17:[(20,12),(23,18)],20:[(22,16)]}
 
 def cameo(old,user,evidence,groups=None,background=True):
  # The wide scene contains additional non-interactive patrons. Its approved
@@ -256,6 +263,20 @@ def cameo(old,user,evidence,groups=None,background=True):
    o=people[obj];encoded=tiles.frame(b,o['table'],frame,vram,colors,o['x'],o['y']-32)
    count=s.u16(encoded,0)+1;parts.extend(encoded[2+i*8:10+i*8] for i in range(count))
   frames.append(be(len(parts)-1)+b''.join(parts));groups.append(dict(identity=label,native_group=group,pce_objects_frames=pairs,new_frame=len(frames)-1))
+ # Wide-crowd rest views. With the wide scene on, every patron rests on its
+ # PCE head. A guest whose own choice is off keeps that rest view when spoken
+ # to: its Konami turn art would no longer fit the fixed DATA_O0 extents.
+ rest_groups=(set(CROWD_REST_FRAMES)-(native_groups&{20})) if background else set()
+ rest_frames={}
+ for group in sorted(rest_groups):
+  parts=[]
+  for obj,frame in CROWD_REST_FRAMES[group]:
+   o=people[obj];encoded=tiles.frame(b,o['table'],frame,vram,colors,o['x'],o['y']-32)
+   count=s.u16(encoded,0)+1;parts.extend(encoded[2+i*8:10+i*8] for i in range(count))
+  rest_frames[group]=len(frames);frames.append(be(len(parts)-1)+b''.join(parts))
+  if group not in native_groups:
+   for oldframe in CAMEO_FRAMES[group]:frame_mapping[oldframe]=rest_frames[group]
+  groups.append(dict(identity='crowd rest',native_group=group,pce_objects_frames=CROWD_REST_FRAMES[group],turns=group in native_groups,new_frame=len(frames)-1))
  assert tiles.start+len(tiles.raw)//32<=512
  prefix=s.decode(old,34662,s.u16(old,34660))[0][:5120]
  retained_tiles=set();stock_tail=b''
@@ -264,7 +285,7 @@ def cameo(old,user,evidence,groups=None,background=True):
   # original frame table remains valid. Selected portraits use free tiles256+.
   original_frames=next(t for t in s.frame_inventory(old,s.sequences(old))['tables'] if t['table']==28956)['frames']
   for group,indices in CAMEO_FRAMES.items():
-   if group in native_groups:continue
+   if group in native_groups|rest_groups:continue
    for index in indices:
     for entry in original_frames[index]['sprites']:
      count=(((entry['size']>>10)&3)+1)*(((entry['size']>>8)&3)+1)
@@ -304,20 +325,22 @@ def cameo(old,user,evidence,groups=None,background=True):
   if c['op']!=2:continue
   for off in range(c['body'],c['body']+c['length'],12):
    group=old[off]
-   if group not in native_groups:continue
+   if group not in native_groups|rest_groups:continue
    data[off+2:off+6]=b'\0'*4;data[off+6:off+10]=ptr(at['new_frame_table'])
    script=off+12+struct.unpack_from('>h',old,off+10)[0]
    for n in range(5):
     pos=script+n*4;op=old[pos]
     if op<128:data[pos]=mapping_frames[op]
+    elif op==0x97 and group in rest_groups:data[pos]=rest_frames[group]
     elif op==0x81:break
+   if group in rest_groups:assert sum(old[script+n*4]==0x97 for n in range(5))==(group!=20)
  assert bytes(data[28956:34660])==old[28956:34660]
  disabled_callbacks=[]
  for command in mdseq['commands']:
   if command['op']!=2:continue
   for off in range(command['body'],command['body']+command['length'],12):
    group=old[off]
-   if group not in set(CAMEO_GROUPS.values())-native_groups:continue
+   if group not in set(CAMEO_GROUPS.values())-native_groups-rest_groups:continue
    script=off+12+struct.unpack_from('>h',old,off+10)[0]
    assert data[off:off+12]==old[off:off+12]
    for n in range(5):
@@ -348,7 +371,7 @@ def cameo(old,user,evidence,groups=None,background=True):
     w=vram[(y//8*64+x//8)*2]|vram[(y//8*64+x//8)*2+1]<<8;value=pce_cells[w&4095][(y%8)*8+x%8]
     assert pixel(testv,x,y)[1]==bool(value)
  base.save(evidence/'cameo-converted-base.png');mask.save(evidence/'cameo-costume-mask.png')
- return bytes(data),dict(row='GFX-002',selected_groups=sorted(chosen),bar_background=background,disabled_callbacks=disabled_callbacks,retained_stock_portrait_tiles=sorted(retained_tiles),pce_block_sha1=sha(b),pce_record=row['rec'],background_tiles=len(bg.raw)//32,front_tiles=len(tiles.raw)//32,groups=groups,preserved_dancer_light_tile_range=[512,928],preserved_prefix_decoded_sha1=sha(prefix),preserved_dancer_light_frames=list(range(31))+list(range(37,41)),consumers=consumers,allocations=[a for r in regions for a in r.allocations],mask_sha1=sha(mask.tobytes()),mask_pixels=sum(bool(v) for v in mask.tobytes()),background_quantization_squared_rgb_error=sum(bg.errors),front_quantization_squared_rgb_error=sum(tiles.errors),architecture_outside_mask_unchanged=True,outside_mask_global_palette_indices_unchanged=True,outside_mask_opacity_priority_unchanged=True,inside_mask_donor_opacity_preserved=True)
+ return bytes(data),dict(row='GFX-002',selected_groups=sorted(chosen),bar_background=background,crowd_rest_groups=sorted(rest_groups),disabled_callbacks=disabled_callbacks,retained_stock_portrait_tiles=sorted(retained_tiles),pce_block_sha1=sha(b),pce_record=row['rec'],background_tiles=len(bg.raw)//32,front_tiles=len(tiles.raw)//32,groups=groups,preserved_dancer_light_tile_range=[512,928],preserved_prefix_decoded_sha1=sha(prefix),preserved_dancer_light_frames=list(range(31))+list(range(37,41)),consumers=consumers,allocations=[a for r in regions for a in r.allocations],mask_sha1=sha(mask.tobytes()),mask_pixels=sum(bool(v) for v in mask.tobytes()),background_quantization_squared_rgb_error=sum(bg.errors),front_quantization_squared_rgb_error=sum(tiles.errors),architecture_outside_mask_unchanged=True,outside_mask_global_palette_indices_unchanged=True,outside_mask_opacity_priority_unchanged=True,inside_mask_donor_opacity_preserved=True)
 
 def story_wait(old,source,edit):
  if sha(old)!=edit['source_sha1']:raise ValueError('SP25.BIN: source hash changed')

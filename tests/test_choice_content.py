@@ -103,6 +103,8 @@ def _pose_pixels(data, group):
                 if token == 0x81:
                     break
                 if token >= 128:
+                    # A hidden step (0x97) is a pose too: the group shows nothing.
+                    poses.append(None if token == 0x97 else token)
                     continue
                 frame = table+struct.unpack_from('>h', data, table+token*2)[0]
                 pixels = {}
@@ -153,9 +155,27 @@ def test_cameo_family_preserves_each_selected_or_stock_pose(value, evidence):
     assert len(actual) == len(original)
     assert not scd_gfx.inventory(actual, 'DATA_O0.BIN')[2]
     assert not scd_gfx.frame_inventory(actual, scd_gfx.sequences(actual))['errors']
+    wide = selection.bar_background
     for key, group in {'mask_rider':18,'cornelius':21,'alyen':19,'miss_money':20,'h2o_gulliver':17}.items():
-        expected = accepted if key in selection.cameo_groups else original
-        assert _pose_pixels(actual, group) == _pose_pixels(expected, group), (value,key)
+        got, old, full = (_pose_pixels(d, group) for d in (actual, original, accepted))
+        rest = [n for n, pose in enumerate(old) if pose is None]
+        assert len(got) == len(old) == len(full), (value, key)
+        if wide:
+            # Wide crowd on: every seated patron rests on its PC Engine view.
+            # Miss Money has no hidden step; she rests on her first frame.
+            view = full[rest[0]] if rest else next(pose for pose in full if isinstance(pose, tuple))
+            assert isinstance(view, tuple), (value, key)
+            if key in selection.cameo_groups:
+                assert got == full, (value, key)
+            else:
+                # The guest keeps that view when spoken to (no turn).
+                # Control tokens (such as pauses) are unchanged.
+                assert got == [pose if isinstance(pose, int) else view for pose in old], (value, key)
+        else:
+            # Wide crowd off: hidden rest steps stay hidden; turns follow the choice.
+            for n in range(len(got)):
+                expected = old[n] if n in rest or key not in selection.cameo_groups else full[n]
+                assert got[n] == expected, (value, key, n)
     changed = {name for name in scd_art.source_inventory(scd_art.SOURCE)
                if (assets/name).read_bytes() != (scd_art.SOURCE/name).read_bytes()}
     assert changed == selection.changed_files
