@@ -47,7 +47,7 @@ def test_every_selection_keeps_logical_dependencies():
         assert ('SP25.BIN' in selected.changed_files)==selected.alice
         assert ('DATA_G0.BIN' in selected.changed_files)==selected.alice
         assert ('DATA_F0.BIN' in selected.changed_files)==selected.lisa
-        assert ('DATA_H09.BIN' in selected.changed_files)==selected.lisa
+        assert ('DATA_H09.BIN' in selected.changed_files)==(selected.lisa or selected.settings['bar_background'])
         assert selected.no_patch==(mask==0)
     assert len(ids)==4096
 
@@ -122,7 +122,7 @@ def test_wide_crowd_is_not_misrepresented_as_an_interactive_guest():
     assert background.bar_background and background.cameos
     assert not background.cameo_groups and not background.text_rows
     assert background.art_rows=={'GFX-002'}
-    assert background.changed_files=={'DATA_O0.BIN'}
+    assert background.changed_files=={'DATA_O0.BIN','DATA_H09.BIN'}
     guest=choices.get_selection('x010')
     assert not guest.bar_background and guest.cameo_groups=={'mask_rider'}
     assert guest.text_rows=={'TERM-002'}

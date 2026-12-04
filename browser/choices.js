@@ -6,7 +6,7 @@ const SnatcherChoices = (() => {
     ['database', ['database_dates'], ['SP04.BIN','SP05.BIN']],
     ['opening', ['moscow_date','newspaper_date'], ['DATA_D1.BIN']],
     ['city', ['neokobe_date'], ['DATA_D0.BIN']],
-    ['cameos', [...KEYS.slice(4,9),'bar_background'], ['DATA_O0.BIN','SP13.BIN','SUBCODE.BIN']],
+    ['cameos', [...KEYS.slice(4,9),'bar_background'], ['DATA_O0.BIN','DATA_H09.BIN','SP13.BIN','SUBCODE.BIN']],
     ['alice', ['alice'], ['DATA_G0.BIN','SP25.BIN']],
     ['lisa', ['lisa'], ['DATA_F0.BIN','DATA_H09.BIN']]
   ];

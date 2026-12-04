@@ -18,10 +18,12 @@ import scd_text
 # Independent file oracle, deliberately not imported from the implementation.
 GROUPS={
     'dates': {'SP04.BIN','SP05.BIN','DATA_D0.BIN','DATA_D1.BIN'},
-    'cameos': {'DATA_O0.BIN','SP13.BIN','SUBCODE.BIN'},
+    'cameos': {'DATA_O0.BIN','DATA_H09.BIN','SP13.BIN','SUBCODE.BIN'},
     'alice': {'DATA_G0.BIN','SP25.BIN'},
     'lisa': {'DATA_F0.BIN','DATA_H09.BIN'},
 }
+# DATA_H09: Outer Heaven flashback below sector 39 (cameos), Lisa recap from sector 39 on (lisa).
+SPLIT={'DATA_H09.BIN':('cameos','lisa',39*2048)}
 ALL_IDS=tuple(f'd{d}-c{c}-a{a}-l{l}' for d in (0,1) for c in (0,1) for a in (0,1) for l in (0,1))
 
 
@@ -38,14 +40,20 @@ def test_selected_groups_match_independent_accepted_and_source_oracle(profile_id
     output=workspace/profile_id
     report=scd_art.apply(output=output,evidence=workspace/(profile_id+'-evidence'),profile=profile_id)
     names=scd_art.source_inventory(scd_art.SOURCE)
-    changed=set().union(*(files for flag,files in GROUPS.items() if getattr(profile,flag)))
+    on={flag for flag in GROUPS if getattr(profile,flag)}
+    def expected_bytes(name):
+        source=(scd_art.SOURCE/name).read_bytes();accepted=(ROOT/'build/m5/assets'/name).read_bytes()
+        if name in SPLIT:
+            low,high,at=SPLIT[name]
+            return (accepted if low in on else source)[:at]+(accepted if high in on else source)[at:]
+        return accepted if any(name in GROUPS[flag] for flag in on) else source
+    changed=set().union(*(GROUPS[flag] for flag in on))
     assert set(profile.changed_files)==changed
     assert {r['file'] for r in report['files'] if r['source_sha1']!=r['sha1']}==changed
     assert set(report['approved_rows'])==set(profile.art_rows)
     assert report['catalogue_rows']==6 and report['profile']==profile_id
     for name in names:
-        expected=(ROOT/'build/m5/assets'/name) if name in changed else (scd_art.SOURCE/name)
-        assert (output/name).read_bytes()==expected.read_bytes(),(profile_id,name)
+        assert (output/name).read_bytes()==expected_bytes(name),(profile_id,name)
     # Text verifier independently checks every SP and speaker byte, including disabled rows.
     text_output=workspace/(profile_id+'-text')
     scd_text.apply_patches(ROOT/'patches/text',output=text_output,profile=profile_id)

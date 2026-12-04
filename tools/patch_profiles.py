@@ -23,7 +23,7 @@ CAMEO_TEXT_ROWS = frozenset(('TERM-002','TERM-003','TERM-004','TERM-005','TERM-0
 DATE_ART_ROWS = frozenset(('TEXT-034','TEXT-035','TEXT-036'))
 GROUP_FILES = {
     'dates': frozenset(('SP04.BIN','SP05.BIN','DATA_D0.BIN','DATA_D1.BIN')),
-    'cameos': frozenset(('DATA_O0.BIN','SP13.BIN','SUBCODE.BIN')),
+    'cameos': frozenset(('DATA_O0.BIN','DATA_H09.BIN','SP13.BIN','SUBCODE.BIN')),
     'alice': frozenset(('DATA_G0.BIN','SP25.BIN')),
     'lisa': frozenset(('DATA_F0.BIN','DATA_H09.BIN')),
 }

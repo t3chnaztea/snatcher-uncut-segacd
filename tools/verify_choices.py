@@ -115,6 +115,10 @@ def legacy_id(settings):
     return f'x{mask:03x}'
 
 
+# DATA_H09: Outer Heaven flashback (cameos) below sector 39, Act 2 Lisa recap (lisa) from sector 39 on.
+SHARED_SPLITS = {'DATA_H09.BIN': ('cameos', 'lisa', 39*2048)}
+
+
 def verify(source, registry_path, build_manifest, accepted, legacy, evidence):
     original_evidence=Path(evidence).absolute()
     require(not original_evidence.is_symlink() and not any(p.is_symlink() for p in original_evidence.parents), 'Evidence must not traverse symlinks')
@@ -151,6 +155,8 @@ def verify(source, registry_path, build_manifest, accepted, legacy, evidence):
             name = family['id']; family_files = set(family['files']); lbas = range_lbas(family['ranges']); actual_union = set()
             for variant in family['variants']:
                 value = variant['value']; files = family_files if name != 'cameos' or value & 31 else {'DATA_O0.BIN'}
+                if name == 'cameos':
+                    files = {'DATA_O0.BIN'} | ({'SP13.BIN','SUBCODE.BIN'} if value & 31 else set()) | ({'DATA_H09.BIN'} if value & 32 else set())
                 record = records[name,value]; assets = Path(record['assets'])
                 require(record['selection'] == choices.family_selection(name,value).id, 'Asset selection mismatch')
                 if record.get('cache_verification'):
@@ -173,7 +179,12 @@ def verify(source, registry_path, build_manifest, accepted, legacy, evidence):
                         require(data == (source/file).read_bytes(), 'Family changed an unowned asset')
                     # Every whole-family endpoint has an immutable accepted oracle.
                     if value == (1 << len(family['setting_keys']))-1 and file in files:
-                        require(data == (accepted/file).read_bytes(), f'Accepted endpoint mismatch: {name}/{file}')
+                        expected_endpoint = (accepted/file).read_bytes()
+                        if file in SHARED_SPLITS:
+                            # The accepted asset carries both families; each family owns one side of the split.
+                            low, high, split = SHARED_SPLITS[file]; original = (source/file).read_bytes()
+                            expected_endpoint = (expected_endpoint if name == low else original)[:split] + (expected_endpoint if name == high else original)[split:]
+                        require(data == expected_endpoint, f'Accepted endpoint mismatch: {name}/{file}')
                 require(changed == files, f'Family changed-file mismatch: {name}')
                 expected = expected_sectors(source_raw,source,manifest,assets,files)
                 actual_union.update(expected)

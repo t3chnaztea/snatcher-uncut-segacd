@@ -191,8 +191,26 @@ CAMEO_FRAMES={18:(31,),21:(32,),19:(35,),20:(33,36),17:(34,)}
 # Miss Money already rests on a sprite frame (36); her selected rear view is
 # the same PCE frame, so she needs a separate rest view only when unselected.
 CROWD_REST_FRAMES={18:[(19,10)],21:[(18,8)],19:[(21,14)],17:[(20,12),(23,18)],20:[(22,16)]}
+# Stream, frame-table and free-extent layout of the bar scene. DATA_H09
+# program 5 (the Outer Heaven flashback) carries a byte-identical copy of DATA_O0
+# program 2. Its free extents are the same streams, split in three places.
+O0_LAYOUT=dict(file='DATA_O0.BIN',program=2,map=23242,front=23900,prefix=34660,bg=39974,frames=28956,regions=((23242,28955),(34660,41238)),keep=((28956,34660),),tile_limit=1536)
+H09_LAYOUT=dict(file='DATA_H09.BIN',source_sha1='0a7e8c3a38dbe0acb54c68d1844c3ac97ad76ff1',program=5,map=131614,front=46024,prefix=67052,bg=72366,frames=138012,regions=((46024,51079),(67052,73630),(131614,132272)),keep=((138012,139108),),tile_limit=1408)
+# The wide crowd puts one PCE background head at the stage edge, where the
+# dancer's floor poses reach. PCE draws that head over her. Sega CD planes
+# have no per-pixel priority, so a sprite copy of the head's top rows rides
+# in Miss Money's frames, which every view lists before the dancer.
+HEAD_OCCLUDER=dict(x=130,y=77,group=20,black=6,rows=(
+ '...######.......',
+ '..#########.##..',
+ '.##############.',
+ '##############..',
+ '##############..',
+ '#############...',
+ '##############..',
+ '###############.'))
 
-def cameo(old,user,evidence,groups=None,background=True):
+def cameo(old,user,evidence,groups=None,background=True,layout=O0_LAYOUT):
  # The wide scene contains additional non-interactive patrons. Its approved
  # union mask is separate from the five explicitly bound portrait callbacks.
  chosen=frozenset(CAMEO_GROUPS) if groups is None else frozenset(groups)
@@ -201,7 +219,7 @@ def cameo(old,user,evidence,groups=None,background=True):
  complete=background and len(chosen)==5
  if not chosen and not background:
   return old,dict(row='GFX-002',selected_groups=[],bar_background=False,unchanged=True)
- b,row,seq,vram,colors,streams=pce_scene(user,41,0);mdseq=s.sequences(old)[2];mdcolors=native_palette(old,mdseq)
+ L=layout;b,row,seq,vram,colors,streams=pce_scene(user,41,0);mdseq=s.sequences(old)[L['program']];mdcolors=native_palette(old,mdseq)
  oldv=bytearray(65536)
  for stream in s.resources(old,[mdseq])[0]:
   raw=s.decode(old,stream['offset']+2,stream['decoded_size'])[0];at=stream['references'][0]['vram'];oldv[at:at+len(raw)]=raw
@@ -250,7 +268,33 @@ def cameo(old,user,evidence,groups=None,background=True):
     raw=bytes(oriented[i]<<4|oriented[i+1] for i in range(0,64,2))
    if raw not in bg.lookup:bg.lookup[raw]=bg.start+len(bg.raw)//32;bg.raw.extend(raw)
    mapping[pos:pos+2]=be(bg.lookup[raw]|flags)
- mapping=bytes(mapping);assert bg.start+len(bg.raw)//32<=1536
+ mapping=bytes(mapping)
+ occluder=None
+ if background:
+  # Copy the head's plane-B palette line and index per pixel, so the sprite
+  # matches the plane through every light-cycle palette change.
+  planev=bytearray(oldv);planev[0x8800:0x8800+len(bg.raw)]=bg.raw;planev[0xc000:0xc800]=mapping
+  ox,oy,rows=HEAD_OCCLUDER['x'],HEAD_OCCLUDER['y'],HEAD_OCCLUDER['rows'];width=len(rows[0])
+  if width%8 or len(rows)!=8:raise ValueError('Occluder must be whole 8x8 columns')
+  lines=set();cells=[bytearray(32) for _ in range(width//8)]
+  for yy,line in enumerate(rows):
+   for xx,bit in enumerate(line):
+    if bit!='#':continue
+    word=s.u16(planev,0xc000+((oy+yy)//8*32+(ox+xx)//8)*2);x,y=ox+xx,oy+yy
+    if (word&2047)<1088:raise ValueError('Occluder head is outside the converted background')
+    sx=7-x%8 if word&0x800 else x%8;sy=7-y%8 if word&0x1000 else y%8
+    value=planev[(word&2047)*32+sy*4+sx//2]>>(0 if sx&1 else 4)&15
+    # Transparent plane pixels show the black backdrop (register 7 is 0).
+    # Line 1 index 6 is black and outside the light cycle (indices 1-5,10,15).
+    if not value:value=HEAD_OCCLUDER['black']
+    lines.add(word>>13&3);cell=cells[xx//8];at=yy*4+(xx%8)//2;cell[at]|=value<<(0 if xx&1 else 4)
+  if len(lines)!=1:raise ValueError('Occluder head spans palette lines')
+  if mdcolors[next(iter(lines))*16+HEAD_OCCLUDER['black']]!=(0,0,0):raise ValueError('Occluder black index is not black')
+  first=bg.start+len(bg.raw)//32
+  for cell in cells:bg.raw.extend(cell)
+  # One W x 1 sprite; its columns are consecutive tiles.
+  palette=lines.pop();occluder=dict(x=ox,y=oy,tile=first,palette=palette,width=width,height=8,entry=be(oy)+be((width//8-1)<<10)+be(first|palette<<13)+be(ox))
+ assert bg.start+len(bg.raw)//32<=L['tile_limit']
  people={o['object']:o for o in p.object_initializers(b,59,row['bank'])}
  tiles=Tiles(mdcolors,256);frames=[];groups=[]
  plans=[('Mask Rider',18,[(19,11)]),('Cornelius',21,[(18,9)]),('Miss Money',20,[(22,17)]),('H2O / Gulliver',17,[(20,13),(23,19)]),('Alyen',19,[(21,15)]),('Miss Money rear',20,[(22,16)])]
@@ -278,12 +322,12 @@ def cameo(old,user,evidence,groups=None,background=True):
    for oldframe in CAMEO_FRAMES[group]:frame_mapping[oldframe]=rest_frames[group]
   groups.append(dict(identity='crowd rest',native_group=group,pce_objects_frames=CROWD_REST_FRAMES[group],turns=group in native_groups,new_frame=len(frames)-1))
  assert tiles.start+len(tiles.raw)//32<=512
- prefix=s.decode(old,34662,s.u16(old,34660))[0][:5120]
+ prefix=s.decode(old,L['prefix']+2,s.u16(old,L['prefix']))[0][:5120]
  retained_tiles=set();stock_tail=b''
  if not complete:
   # Keep exact native tile indices for every disabled portrait. The unchanged
   # original frame table remains valid. Selected portraits use free tiles256+.
-  original_frames=next(t for t in s.frame_inventory(old,s.sequences(old))['tables'] if t['table']==28956)['frames']
+  original_frames=next(t for t in s.frame_inventory(old,s.sequences(old))['tables'] if t['table']==L['frames'])['frames']
   for group,indices in CAMEO_FRAMES.items():
    if group in native_groups|rest_groups:continue
    for index in indices:
@@ -291,20 +335,26 @@ def cameo(old,user,evidence,groups=None,background=True):
      count=(((entry['size']>>10)&3)+1)*(((entry['size']>>8)&3)+1)
      retained_tiles.update(range(entry['tile']&2047,(entry['tile']&2047)+count))
   assert all(928<=tile<1088 for tile in retained_tiles)
-  original_tail=s.decode(old,34662,s.u16(old,34660))[0][5120:]+s.decode(old,39976,s.u16(old,39974))[0]
+  original_tail=s.decode(old,L['prefix']+2,s.u16(old,L['prefix']))[0][5120:]+s.decode(old,L['bg']+2,s.u16(old,L['bg']))[0]
   tail=bytearray(160*32)
   for tile in retained_tiles:
    start=(tile-928)*32;tail[start:start+32]=original_tail[start:start+32]
   prefix+=tail[:96*32];stock_tail=bytes(tail[96*32:])
+ if occluder:
+  # Every frame Miss Money can show (rest, rear and turn) carries the head.
+  carriers=sorted({frame_mapping[f] for f in CAMEO_FRAMES[HEAD_OCCLUDER['group']]})
+  for index in carriers:
+   frame=frames[index];count=s.u16(frame,0)+1;frames[index]=be(count)+frame[2:]+occluder['entry']
+  occluder.update(carrier_frames=carriers,group=HEAD_OCCLUDER['group'])
  blobs={'front_tiles':resource(tiles.raw or b'\0'*32),'background_tiles':resource(stock_tail+bg.raw),'retained_dancer_light_prefix':resource(prefix),'new_map':resource(mapping)}
  if frames:blobs['new_frame_table']=frame_table(frames)
  print('CAMEO bgtiles',len(bg.raw)//32,'fronttiles',len(tiles.raw)//32,'blobs', {k:len(v) for k,v in blobs.items()},flush=True)
- data=bytearray(old);regions=[Region(data,23242,28955),Region(data,34660,41238)]
+ data=bytearray(old);regions=[Region(data,a,z) for a,z in L['regions']]
  # Exhaustive small two-bin packing keeps all unchanged frame definitions and
  # first sprite stream at their original locations.
  import itertools
  items=sorted(blobs.items(),key=lambda kv:-len(kv[1]));solution=None
- for bins in itertools.product(range(2),repeat=len(items)):
+ for bins in itertools.product(range(len(regions)),repeat=len(items)):
   if all(sum((len(items[i][1])+1)//2*2 for i,k in enumerate(bins) if k==which)<=r.end-r.start for which,r in enumerate(regions)):solution=bins;break
  if solution is None:raise ValueError('Cameo assets exceed approved fixed extents')
  at={}
@@ -316,7 +366,7 @@ def cameo(old,user,evidence,groups=None,background=True):
    if c['op']==1:
     for off in range(c['body'],c['body']+c['length']-7,8):
      oldoff=s.u32(old,off)&0xffffff
-     replace={s.BASE+23900:('front_tiles',0x2000),s.BASE+34660:('retained_dancer_light_prefix',0x6000),s.BASE+39974:('background_tiles',0x8800 if complete else 0x8000),s.BASE+23242:('new_map',0xc000)}
+     replace={s.BASE+L['front']:('front_tiles',0x2000),s.BASE+L['prefix']:('retained_dancer_light_prefix',0x6000),s.BASE+L['bg']:('background_tiles',0x8800 if complete else 0x8000),s.BASE+L['map']:('new_map',0xc000)}
      if oldoff in replace:
       label,vr=replace[oldoff];data[off:off+4]=ptr(at[label]);data[off+6:off+8]=be(vr);consumers.append(dict(program=sq['index'],record=off,old_source=oldoff-s.BASE,new_source=at[label],vram=vr,label=label))
  # Existing action groups and wait/resume controls remain the native script.
@@ -334,7 +384,7 @@ def cameo(old,user,evidence,groups=None,background=True):
     elif op==0x97 and group in rest_groups:data[pos]=rest_frames[group]
     elif op==0x81:break
    if group in rest_groups:assert sum(old[script+n*4]==0x97 for n in range(5))==(group!=20)
- assert bytes(data[28956:34660])==old[28956:34660]
+ for a,z in L['keep']:assert bytes(data[a:z])==old[a:z]
  disabled_callbacks=[]
  for command in mdseq['commands']:
   if command['op']!=2:continue
@@ -353,7 +403,7 @@ def cameo(old,user,evidence,groups=None,background=True):
   for tile in retained_tiles:assert retained_vram[tile*32:tile*32+32]==oldv[tile*32:tile*32+32]
  # Every original native pointer consumer is enumerated, including potential
  # animation draw records outside graphics-program transfer lists.
- for oldoff in (23900,34660,39974,23242):
+ for oldoff in (L['front'],L['prefix'],L['bg'],L['map']):
   hits=[i for i in range(len(old)-3) if old[i:i+4]==ptr(oldoff)]
   known=[c['record'] for c in consumers if c['old_source']==oldoff]
   assert hits==sorted(known),(oldoff,hits,known)
@@ -371,7 +421,7 @@ def cameo(old,user,evidence,groups=None,background=True):
     w=vram[(y//8*64+x//8)*2]|vram[(y//8*64+x//8)*2+1]<<8;value=pce_cells[w&4095][(y%8)*8+x%8]
     assert pixel(testv,x,y)[1]==bool(value)
  base.save(evidence/'cameo-converted-base.png');mask.save(evidence/'cameo-costume-mask.png')
- return bytes(data),dict(row='GFX-002',selected_groups=sorted(chosen),bar_background=background,crowd_rest_groups=sorted(rest_groups),disabled_callbacks=disabled_callbacks,retained_stock_portrait_tiles=sorted(retained_tiles),pce_block_sha1=sha(b),pce_record=row['rec'],background_tiles=len(bg.raw)//32,front_tiles=len(tiles.raw)//32,groups=groups,preserved_dancer_light_tile_range=[512,928],preserved_prefix_decoded_sha1=sha(prefix),preserved_dancer_light_frames=list(range(31))+list(range(37,41)),consumers=consumers,allocations=[a for r in regions for a in r.allocations],mask_sha1=sha(mask.tobytes()),mask_pixels=sum(bool(v) for v in mask.tobytes()),background_quantization_squared_rgb_error=sum(bg.errors),front_quantization_squared_rgb_error=sum(tiles.errors),architecture_outside_mask_unchanged=True,outside_mask_global_palette_indices_unchanged=True,outside_mask_opacity_priority_unchanged=True,inside_mask_donor_opacity_preserved=True)
+ return bytes(data),dict(row='GFX-002',layout=L['file'],head_occluder={k:v for k,v in occluder.items() if k!='entry'} if occluder else None,selected_groups=sorted(chosen),bar_background=background,crowd_rest_groups=sorted(rest_groups),disabled_callbacks=disabled_callbacks,retained_stock_portrait_tiles=sorted(retained_tiles),pce_block_sha1=sha(b),pce_record=row['rec'],background_tiles=len(bg.raw)//32,front_tiles=len(tiles.raw)//32,groups=groups,preserved_dancer_light_tile_range=[512,928],preserved_prefix_decoded_sha1=sha(prefix),preserved_dancer_light_frames=list(range(31))+list(range(37,41)),consumers=consumers,allocations=[a for r in regions for a in r.allocations],mask_sha1=sha(mask.tobytes()),mask_pixels=sum(bool(v) for v in mask.tobytes()),background_quantization_squared_rgb_error=sum(bg.errors),front_quantization_squared_rgb_error=sum(tiles.errors),architecture_outside_mask_unchanged=True,outside_mask_global_palette_indices_unchanged=True,outside_mask_opacity_priority_unchanged=True,inside_mask_donor_opacity_preserved=True)
 
 def story_wait(old,source,edit):
  if sha(old)!=edit['source_sha1']:raise ValueError('SP25.BIN: source hash changed')
@@ -425,6 +475,15 @@ def apply(source,output,evidence,profile=None):
   assert len(converted)==len(old) or (name=='DATA_G0.BIN' and len(old)<len(converted)<=124928)
   if s.inventory(converted,name)[2] or s.frame_inventory(converted,s.sequences(converted))['errors']:raise ValueError('Converted animation inventory has errors')
   (output/name).write_bytes(converted);report.update(id=row['id'],file=name,source_size=len(old),output_size=len(converted),source_sha1=sha(old),output_sha1=sha(converted),permitted_spans=spans(old,converted));reports.append(report)
+  if row['id']=='GFX-002' and getattr(selected,'bar_background',True):
+   # The Outer Heaven flashback redraws the bar from its own copy. It never runs guest
+   # turns, and every rest view is the same whatever the guest choices, so
+   # the recap takes the wide-crowd rest conversion alone.
+   mirror=(source/H09_LAYOUT['file']).read_bytes()
+   if sha(mirror)!=H09_LAYOUT['source_sha1']:raise ValueError('DATA_H09.BIN: source hash changed')
+   (evidence/'recap').mkdir(parents=True,exist_ok=True);recap,recap_report=cameo(mirror,user,evidence/'recap',groups=(),background=True,layout=H09_LAYOUT)
+   if len(recap)!=len(mirror) or s.inventory(recap,H09_LAYOUT['file'])[2] or s.frame_inventory(recap,s.sequences(recap))['errors']:raise ValueError('Converted recap inventory has errors')
+   (output/H09_LAYOUT['file']).write_bytes(recap);recap_report.update(id='GFX-002',file=H09_LAYOUT['file'],mirror_of=name,source_size=len(mirror),output_size=len(recap),source_sha1=sha(mirror),output_sha1=sha(recap),permitted_spans=spans(mirror,recap));reports.append(recap_report)
  if selected.alice:
   (output/'SP25.BIN').write_bytes(control_new);next(r for r in reports if r['id']=='GFX-001')['control_edit']=control_report
  report=dict(status='pass',profile=selected.id,catalogue_rows=2,rows=reports,changed_files=[r['file'] for r in reports]+(['SP25.BIN'] if selected.alice else []));(evidence/'animation-report.json').write_text(json.dumps(report,indent=2)+'\n');return report

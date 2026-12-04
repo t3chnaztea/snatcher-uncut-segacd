@@ -112,6 +112,10 @@ def _pose_pixels(data, group):
                 for n in range(gfx.u16(data, frame)+1):
                     at = frame+2+n*8
                     dy, size, tile, dx = struct.unpack_from('>hHHh', data, at)
+                    if (ox+dx, oy+dy, size) == HEAD_OCCLUDER:
+                        # The wide crowd's 16x8 head copy rides in group 20's
+                        # frames; it is not part of any guest pose.
+                        continue
                     width, height = ((size>>10)&3)+1, ((size>>8)&3)+1
                     for y in range(height*8):
                         for x in range(width*8):
@@ -127,6 +131,9 @@ def _pose_pixels(data, group):
                 poses.append((entries,pixels))
             return poses
     raise AssertionError('Missing native guest group')
+
+
+HEAD_OCCLUDER = (130, 77, 0x400)
 
 
 @pytest.mark.parametrize('value', range(64))

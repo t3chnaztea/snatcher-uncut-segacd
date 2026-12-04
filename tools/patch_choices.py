@@ -12,7 +12,7 @@ import re
 from patch_profiles import (DATE_TEXT_ROWS, SOURCE_TRACK_BYTES, SOURCE_TRACK_SHA1,
                             SOURCE_TRACK_SHA256, ACCEPTED_TRACK_SHA256)
 
-VERSION = 'v0.11.1-rc1'
+VERSION = 'v0.11.2-rc1'
 SETTING_KEYS = ('database_dates', 'moscow_date', 'newspaper_date', 'neokobe_date',
                 'mask_rider', 'cornelius', 'alyen', 'miss_money', 'h2o_gulliver',
                 'alice', 'lisa', 'bar_background')
@@ -27,7 +27,7 @@ FAMILIES = (
     ('database', ('database_dates',), ('SP04.BIN','SP05.BIN')),
     ('opening', ('moscow_date','newspaper_date'), ('DATA_D1.BIN',)),
     ('city', ('neokobe_date',), ('DATA_D0.BIN',)),
-    ('cameos', CAMEO_KEYS + ('bar_background',), ('DATA_O0.BIN','SP13.BIN','SUBCODE.BIN')),
+    ('cameos', CAMEO_KEYS + ('bar_background',), ('DATA_O0.BIN','DATA_H09.BIN','SP13.BIN','SUBCODE.BIN')),
     ('alice', ('alice',), ('DATA_G0.BIN','SP25.BIN')),
     ('lisa', ('lisa',), ('DATA_F0.BIN','DATA_H09.BIN')),
 )
@@ -71,6 +71,8 @@ class Selection:
         files={file for name,keys,owned in FAMILIES if name!='cameos' and any(self.settings[key] for key in keys) for file in owned}
         if self.cameos: files.add('DATA_O0.BIN')
         if self.cameo_groups: files.update(('SP13.BIN','SUBCODE.BIN'))
+        # The Outer Heaven flashback copy of the bar shares DATA_H09 with Lisa, in separate sectors.
+        if self.bar_background: files.add('DATA_H09.BIN')
         return frozenset(files)
     @property
     def no_patch(self): return self.mask == 0

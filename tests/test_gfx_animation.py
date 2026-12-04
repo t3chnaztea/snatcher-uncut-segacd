@@ -121,7 +121,9 @@ def test_cameo_front_opaque_black_is_not_transparent(converted):
     first=entry['cell']&~1 if entry['width']==2 else entry['cell']
     for cy in range(entry['height']):
      for cx in range(entry['width']):expected.append((cells[first+cy*2+cx],entry['palette']))
-  frame_at=table+m.s.u16(data,table+group['new_frame']*2);count=m.s.u16(data,frame_at)+1;assert count==len(expected)
+  frame_at=table+m.s.u16(data,table+group['new_frame']*2);count=m.s.u16(data,frame_at)+1
+  # Carrier frames end with the stage-edge head occluder entry.
+  extra=int(group['new_frame'] in cameo['head_occluder']['carrier_frames']);assert count==len(expected)+extra
   for n,(values,pal) in enumerate(expected):
    word=m.s.u16(data,frame_at+2+n*8+4);first=word&2047
    for y in range(16):

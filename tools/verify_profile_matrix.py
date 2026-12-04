@@ -19,10 +19,13 @@ ACCEPTED_TRACK_SHA256 = 'a663396026ce71653e0b4beb0b14641edf64f0302d93c28df54de2e
 ACCEPTED_BIN_SHA256 = 'cecd268974dd02db7be24332a11e3f6f24c6395f11ae68c717d22d846b024af8'
 GROUP_FILES = {
     'dates': {'SP04.BIN','SP05.BIN','DATA_D0.BIN','DATA_D1.BIN'},
-    'cameos': {'DATA_O0.BIN','SP13.BIN','SUBCODE.BIN'},
+    'cameos': {'DATA_O0.BIN','DATA_H09.BIN','SP13.BIN','SUBCODE.BIN'},
     'alice': {'DATA_G0.BIN','SP25.BIN'},
     'lisa': {'DATA_F0.BIN','DATA_H09.BIN'},
 }
+# DATA_H09 holds two groups: the Outer Heaven flashback copy of the crowd (cameos)
+# below sector 39 and the Act 2 recap copy of Lisa (lisa) from sector 39 on.
+SHARED_SPLITS = {'DATA_H09.BIN': ('cameos', 'lisa', 39*2048)}
 PROFILE_IDS = tuple(f'd{d}-c{c}-a{a}-l{l}' for d in range(2) for c in range(2)
                     for a in range(2) for l in range(2))
 
@@ -39,6 +42,16 @@ def asset_inventory(path):
     return names
 
 
+def oracle_bytes(name, enabled, source, accepted):
+    """Expected bytes of one asset for a set of enabled groups."""
+    original = (Path(source)/name).read_bytes(); restored = (Path(accepted)/name).read_bytes()
+    if name in SHARED_SPLITS:
+        low, high, split = SHARED_SPLITS[name]
+        disc.require(len(original) == len(restored) > split, f'Shared asset size mismatch: {name}')
+        return (restored if low in enabled else original)[:split] + (restored if high in enabled else original)[split:]
+    return restored if any(name in GROUP_FILES[group] for group in enabled) else original
+
+
 def verify_asset_profile(profile_id, source, accepted, canonical):
     """Check every selected file against an independent source/accepted oracle."""
     source,accepted,canonical = map(Path,(source,accepted,canonical))
@@ -47,13 +60,14 @@ def verify_asset_profile(profile_id, source, accepted, canonical):
     disc.require(asset_inventory(accepted) == names, 'Accepted asset inventory mismatch')
     disc.require({p.name for p in canonical.iterdir() if p.is_file()} == names,
                  'Profile canonical inventory mismatch')
-    expected_changed = set().union(*(files for group,files in GROUP_FILES.items()
-          if (settings['dates'] == 'japanese' if group == 'dates' else settings[group])))
-    selected_files = []
+    enabled = {group for group in GROUP_FILES
+               if (settings['dates'] == 'japanese' if group == 'dates' else settings[group])}
+    expected_changed = set(); selected_files = []
     for name in sorted(names):
-        oracle = accepted/name if name in expected_changed else source/name
+        oracle = oracle_bytes(name, enabled, source, accepted)
+        if oracle != (source/name).read_bytes(): expected_changed.add(name)
         actual = canonical/name
-        disc.require(actual.read_bytes() == oracle.read_bytes(),
+        disc.require(actual.read_bytes() == oracle,
                      f'{profile_id}: enabled/disabled asset differs: {name}')
         selected_files.append(dict(file=name,oracle='accepted' if name in expected_changed else 'source',
                                    sha256=sha256(actual)))

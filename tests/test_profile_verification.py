@@ -69,16 +69,18 @@ def trees(tmp_path):
     assert len(names)==98
     for n in names:
         original=('source '+n).encode();restored=('accepted '+n).encode() if n in changed else original
+        if n in matrix.SHARED_SPLITS:
+            # Shared assets differ on both sides of the group split.
+            split=matrix.SHARED_SPLITS[n][2];original=original.ljust(split+16,b's');restored=restored.ljust(split,b'a')+b'a'*16
         (source/n).write_bytes(original);(accepted/n).write_bytes(restored)
     return source,accepted,canonical
 
 
 def populate(ident,source,accepted,canonical):
     s=disc.profile_settings(ident)
-    enabled=set().union(*(files for group,files in matrix.GROUP_FILES.items()
-       if (s['dates']=='japanese' if group=='dates' else s[group])))
+    enabled={group for group in matrix.GROUP_FILES if (s['dates']=='japanese' if group=='dates' else s[group])}
     for p in source.iterdir():
-        (canonical/p.name).write_bytes(((accepted if p.name in enabled else source)/p.name).read_bytes())
+        (canonical/p.name).write_bytes(matrix.oracle_bytes(p.name,enabled,source,accepted))
 
 
 def test_all_16_profile_oracles_and_unchanged_files(trees):
