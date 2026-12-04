@@ -95,7 +95,7 @@ def _raster(ctx,plane,columns=32,rows=32):
             px[x,y]=ctx['colors'][pal*16+value]
     return im
 
-def _pixel_patch(ctx,plane,desired,columns=32,rows=32):
+def _pixel_patch(ctx,plane,desired,columns=32,rows=32,grow=False):
     """Patch tile pixels, cloning a shared tile only when its consumers differ."""
     vram=ctx['vram'];mapping={};uses=defaultdict(list)
     for y in range(rows):
@@ -125,6 +125,12 @@ def _pixel_patch(ctx,plane,desired,columns=32,rows=32):
         off,base,raw=candidates[0]
         if len(uses[tile])>1:
             free=[t for t in range(base//32,(base+len(raw))//32) if not uses[t] and not any(raw[(t*32-base):(t*32-base+32)])]
+            if not free and grow:
+                # Append one tile after the stream. The new VRAM span must not
+                # reach any other transfer of this program or the plane maps.
+                end=base+len(raw)+32
+                if end>min([b for b in ctx['placements'].values() if b>base]+[plane]):raise ValueError(f'Shared tile{tile} cell{cell} has no VRAM room to grow')
+                raw.extend(bytes(32));free=[(end-32)//32];allocations.append(dict(appended_tile=free[0],stream=off))
             if not free:raise ValueError(f'Shared tile{tile} cell{cell} uses{uses[tile]} needs an unused zero tile in its existing VRAM budget')
             new=min(free);uses[new]=[cell];word=(word&~2047)|new
             mapoff=next(o for o,b in ctx['placements'].items()if b<=at<b+len(ctx['streams'][o]))
@@ -204,6 +210,31 @@ def _pce_image(root,proof):
     if digest(image.tobytes())!=proof['image_rgb_sha1']:raise ValueError('PCE raster differs from reviewed source')
     return image
 
+# Wall and floor colors of the Lisa room in both ports. Everything else in the
+# approved box (outline, dress, skin, blood, hair) belongs to the corpse.
+ROOM_SURFACE=((182,145,72),(145,109,36),(218,182,109),(109,72,0),(109,109,0),(72,72,0))
+
+def _corpse_pixels(pce,im,room,box=(32,32,224,136)):
+    """PCE pixels for the whole corpse silhouette inside the approved box.
+
+    The body is every pixel that either port draws in a non-surface color,
+    closed by one pixel, with enclosed holes filled. Wall and floor outside it
+    keep their native pixels. The dress and outline use room-palette blacks
+    and grays, so a room-palette test alone keeps censored stock pixels."""
+    if not set(ROOM_SURFACE)<=room:raise ValueError('Room surface colors left the room palette')
+    x0,y0,x1,y1=box;inside=lambda x,y:x0<=x<x1 and y0<=y<y1
+    near=lambda x,y:[(x+dx,y+dy)for dx in(-1,0,1)for dy in(-1,0,1)if(dx or dy)and inside(x+dx,y+dy)]
+    surface=set(ROOM_SURFACE)
+    seed={(x,y)for y in range(y0,y1)for x in range(x0,x1)if pce.getpixel((x,y))not in surface or im.getpixel((x,y))not in surface}
+    grown=seed|{q for p in seed for q in near(*p)}
+    closed={p for p in grown if all(q in grown for q in near(*p))}|seed
+    outside=set();todo=[(x,y)for x in range(x0,x1)for y in(y0,y1-1)]+[(x,y)for y in range(y0,y1)for x in(x0,x1-1)]
+    while todo:
+        p=todo.pop()
+        if p in outside or p in closed or not inside(*p):continue
+        outside.add(p);todo.extend((p[0]+dx,p[1]+dy)for dx,dy in((1,0),(-1,0),(0,1),(0,-1)))
+    return {(x,y):pce.getpixel((x,y))for y in range(y0,y1)for x in range(x0,x1)if(x,y)not in outside}
+
 def _row_patch(source,row,root):
     blob,meta=_load_manifest(source,row['file'])
     if digest(blob)!=row['source_sha1']:raise ValueError('Art source hash mismatch')
@@ -226,15 +257,9 @@ def _row_patch(source,row,root):
             for x in range(9):desired[160+x,y]=im.getpixel((128+x,y))
     elif row['id']=='GFX-005':
         pce=_pce_image(root,row['pce'])
-        for y in range(32,136):
-            for x in range(32,224):
-                # Preserve the shared door/floor palette. The source ports
-                # have minor room differences outside the approved corpse.
-                rgb=pce.getpixel((x,y));old=im.getpixel((x,y))
-                room=set(ctx['colors'][32:48])
-                if rgb not in room or old not in room:desired[x,y]=rgb
+        desired.update(_corpse_pixels(pce,im,set(ctx['colors'][32:48])))
     else:raise ValueError('Unexpected M4 still-art row')
-    newctx,visual,oldim,newim=_pixel_patch(ctx,plane,desired,rows=rows)
+    newctx,visual,oldim,newim=_pixel_patch(ctx,plane,desired,rows=rows,grow=row['id']=='GFX-005')
     if row['id']=='TEXT-035':
         front,oldfront,newfront=_newspaper_sprite_patch(newctx,blob,meta['sequences'][row['program']],pce)
         visual['foreground_date']=front
@@ -251,8 +276,12 @@ def _row_patch(source,row,root):
         if digest(old)!=guard['decoded_sha1']or digest(blob[off:stream['end']])!=guard['encoded_sha1']:raise ValueError('Graphics resource hash mismatch')
         encoded=optimal_encode(bytes(raw));capacity=stream['end']-off-2
         if len(encoded)>capacity:raise ValueError(f'{row["id"]} stream{off:x} needs{len(encoded)} capacity{capacity}')
-        result[off+2:stream['end']]=encoded+bytes(capacity-len(encoded));assert scd_gfx.stream_bytes(result,stream)==raw
-        resources.append(dict(offset=off,end=stream['end'],decoded_size=len(raw),old_decoded_sha1=digest(old),new_decoded_sha1=digest(raw),capacity=capacity,encoded_size=len(encoded),references=stream['references']))
+        if len(raw)!=len(old):
+            # Appended tiles only; the size word heads the encoded stream.
+            if len(raw)<len(old) or len(raw)%32:raise ValueError('Stream may only grow by appended tiles')
+            result[off:off+2]=len(raw).to_bytes(2,'big')
+        result[off+2:stream['end']]=encoded+bytes(capacity-len(encoded));assert scd_gfx.stream_bytes(result,dict(stream,decoded_size=len(raw)))==raw
+        resources.append(dict(offset=off,end=stream['end'],decoded_size=len(raw),size_word_changed=len(raw)!=len(old),old_decoded_sha1=digest(old),new_decoded_sha1=digest(raw),capacity=capacity,encoded_size=len(encoded),references=stream['references']))
     for s in meta['streams']:
         if not any(s['offset']==c['offset']for c in resources):
             if scd_gfx.stream_bytes(result,s)!=scd_gfx.stream_bytes(blob,s):raise ValueError('Unapproved decoded asset changed')
@@ -298,10 +327,11 @@ def _mirror_patch(source,row,mirror,primary_result,primary_report):
         poff=guard['primary_offset'];pend=next(r['end']for r in row['resources']if r['offset']==poff)
         result[guard['offset']:guard['end']]=primary_result[poff:pend]
         stream=next(s for s in meta['streams']if s['offset']==guard['offset'])
-        old=scd_gfx.stream_bytes(blob,stream);new=scd_gfx.stream_bytes(result,stream)
+        # The size word travels with the copy: an approved stream may have grown by whole tiles.
+        old=scd_gfx.stream_bytes(blob,stream);new=scd_gfx.stream_bytes(result,dict(stream,decoded_size=scd_gfx.u16(result,guard['offset'])))
         if new==old:continue
         converted=next(r for r in primary_report['resources']if r['offset']==poff)
-        resources.append(dict(offset=guard['offset'],end=guard['end'],primary_offset=poff,decoded_size=len(new),old_decoded_sha1=digest(old),new_decoded_sha1=digest(new),capacity=converted['capacity'],encoded_size=converted['encoded_size'],references=stream['references']))
+        resources.append(dict(offset=guard['offset'],end=guard['end'],primary_offset=poff,decoded_size=len(new),size_word_changed=len(new)!=len(old),old_decoded_sha1=digest(old),new_decoded_sha1=digest(new),capacity=converted['capacity'],encoded_size=converted['encoded_size'],references=stream['references']))
     for s in meta['streams']:
         if s['offset']not in {g['offset']for g in mirror['resources']} and scd_gfx.stream_bytes(result,s)!=scd_gfx.stream_bytes(blob,s):raise ValueError('Unapproved decoded asset changed')
     newseq,newstreams,errors=scd_gfx.inventory(bytes(result),mirror['file'])
@@ -356,7 +386,7 @@ def apply(source,output,evidence,profile=None):
     for name,data in outputs.items():(output/name).write_bytes(data)
     for ident,old,new in images:
         old.save(evidence/f'{ident}-source.png');new.save(evidence/f'{ident}-converted.png')
-    report=dict(status='pass',profile=selected.id,catalogue_rows=4,rows=reports,changed_files=sorted(outputs),source_hashes={n:digest((source/n).read_bytes())for n in outputs},output_hashes={n:digest(bytes(v))for n,v in outputs.items()},permitted_spans={n:[dict(start=c['offset']+2,end=c['end'])for r in reports if r['file']==n for c in r['resources']]for n in outputs},limits='Static conversion previews are not native harness proof. All palettes, programs and file sizes unchanged. Shared glyph blanks clone only within the existing tile budget.')
+    report=dict(status='pass',profile=selected.id,catalogue_rows=4,rows=reports,changed_files=sorted(outputs),source_hashes={n:digest((source/n).read_bytes())for n in outputs},output_hashes={n:digest(bytes(v))for n,v in outputs.items()},permitted_spans={n:[dict(start=c['offset']+(0 if c['size_word_changed'] else 2),end=c['end'])for r in reports if r['file']==n for c in r['resources']]for n in outputs},limits='Static conversion previews are not native harness proof. All palettes, programs and file sizes unchanged. Shared glyph blanks clone only within the existing tile budget.')
     (evidence/'apply.json').write_text(json.dumps(report,indent=2)+'\n');return report
 
 def main():
