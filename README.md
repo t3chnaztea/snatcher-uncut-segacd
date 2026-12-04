@@ -9,27 +9,27 @@
   Unofficial fan patch. Includes browser-based patch tool.
 </p>
 
-Choose your restorations with **Snatcher Patcher**. Start with a preset or pick individual dates, guest views and wide-scene costumes. Keep the original Sega CD dates to match the English voices. Save your choices, reuse a receipt or share a short settings code.
+Pick your restorations in **Snatcher Patcher**. A preset, or every date, guest view and wide-scene costume on its own. Want the dates to match the English voices? Keep the original Sega CD ones. Save your choices, reuse a receipt or share a short settings code.
 
 ## RESTORED
 
-- Dog guts: Alice's twitching intestines return, restoring the PC Engine animation.
-- Lisa's dress: Her android corpse's exposed breast returns, reversing the Sega CD cover-up.
-- Outer Heaven cameos: Choose each of five guest groups, with matching dialogue and headings. The wide-scene crowd has its own switch.
-- Dates: Choose database chronology, Moscow, newspaper and Neo Kobe captions separately. Japanese dates use 1991, 2039 and 2042. **Original Sega CD dates** keep 1996, 2044 and 2047.
+- Dog guts: Alice's twitching intestines. The PC Engine animation, back.
+- Lisa's dress: gone. Her android corpse's exposed breast returns, undoing the Sega CD cover-up.
+- Outer Heaven cameos: five guest groups, each with its own switch, matching dialogue and headings. The wide-scene crowd gets a switch too.
+- Dates: database chronology, Moscow, newspaper and Neo Kobe captions, each separate. Japanese dates use 1991, 2039 and 2042. **Original Sega CD dates** keep 1996, 2044 and 2047.
 
 ## UNCHANGED
 
-- English voices and music: Original recordings stay intact. Choose the original dates to match the voices. Japanese dates retain the spoken 1996 / on-screen 1991 difference.
-- Expanded Act 3: Sega CD's story additions stay.
-- Shower scene and panty-sniffing: No restoration. Sexualized content involving the Japanese version's underage character is outside this patch's scope. The English ages stay 18.
-- Other dialogue and optional menus: Most of the localization stays. Rebuilding omitted interactions and translating their dialogue is outside this release's scope.
+- English voices and music: untouched. Pick the original dates to match the voices. With Japanese dates, they say 1996 while the screen says 1991.
+- Expanded Act 3: stays. All of the Sega CD story additions.
+- Shower scene and panty-sniffing: not restored. That content involves the Japanese version's underage character, and this patch won't touch it. English ages stay 18.
+- Other dialogue and optional menus: mostly the localization. Rebuilding cut interactions and translating their dialogue isn't in this release.
 
 
 <p align="center">
   <a href="https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.2-rc1/snatcher-uncut-player-v0.11.2-rc1.zip"><strong>Download Snatcher Patcher</strong></a><br>
   Free · v0.11.2-rc1 · 12 choices · You'll need your own USA disc dump<br>
-  The default restoration worked on my U.S. Genesis Model 2 with a Mega EverDrive Pro.<br>Other combinations have not been tested on the console.<br><br>
+  The default restoration worked on my U.S. Genesis Model 2 with a Mega EverDrive Pro.<br>Other combinations: not tested on a console yet.<br><br>
   <a href="#see-the-changes">See the changes</a>
 </p>
 
@@ -39,20 +39,20 @@ Choose your restorations with **Snatcher Patcher**. Start with a preset or pick 
 
 ![Original Sega CD patrons beside restored costume cameos](media/assets/outer-heaven-hero.png)
 
-The complete restoration brings back the PC Engine costume cameos. You can now choose each guest group and the wide-scene crowd independently. Guest views keep their matching descriptions and headings. The dancer and lighting stay as they were.
+The PC Engine costume cameos, back. Each guest group and the wide-scene crowd has its own switch. Guest views keep their matching descriptions and headings. The dancer and lighting don't change.
 
 
 ### Six restored costume views
 
 ![Six original and restored costume views from Outer Heaven](media/assets/costume-gallery.png)
 
-These images show the complete restoration. The characters were captured at different points in their idle animations.
+All from the complete restoration. Captured at different points in their idle animations.
 
 ### Choose which dates appear on screen
 
 ![Before: December 2047. After: restored December 2042 Neo Kobe caption.](media/assets/neokobe-comparison.png)
 
-With Japanese dates selected, Neo Kobe returns to 2042. The opening captions and selected database dates change together. Original Sega CD dates keep 2047.
+Japanese dates put Neo Kobe back in 2042, along with the opening captions and selected database dates. Original Sega CD dates keep 2047.
 
 ## NSFW
 
@@ -63,13 +63,13 @@ With Japanese dates selected, Neo Kobe returns to 2042. The opening captions and
 
 ![Original static Sega CD dog scene beside the restored scene, with three captured animation phases.](media/assets/alice-dog-comparison-NSFW.png)
 
-The Sega CD scene is static. The patch restores the animation. The three close-ups show different phases as separate stills.
+Static on the Sega CD. Animated again with the patch. The three close-ups are separate stills from different phases.
 
 ### Lisa Nielsen's android corpse
 
 ![Sega CD dress cover-up beside the restored exposed-breast artwork for Lisa's adult android double.](media/assets/lisa-android-comparison-NSFW.png)
 
-The original exposed breast returns. The surrounding scene stays intact.
+The original exposed breast, back. Nothing else in the scene changes.
 
 </details>
 
@@ -79,21 +79,21 @@ The original exposed breast returns. The surrounding scene stays intact.
 
 ![Plato's Cavern in Sega CD, unchanged by the patch, beside the Japanese PC Engine Joy Division sign.](media/assets/shop-name-reference.png)
 
-The Japanese shop is Joy Division. This patch keeps Plato's Cavern because the English dialogue still uses that name. Changing only the sign would make them disagree. This comparison records the difference; it is not a restored change.
+Joy Division in Japan. Plato's Cavern stays, because the English dialogue still says Plato's Cavern and a new sign alone would contradict it. Here for reference only. Not a restored change.
 
 ### Moscow: 1996 → 1991
 
 ![Before: Moscow catastrophe caption says 1996. After: restored caption says 1991.](media/assets/moscow-comparison.png)
 
-Japanese dates return the caption to 1991. The retained English voice recording still says 1996. Choose original Sega CD dates to keep both at 1996.
+Japanese dates put the caption back at 1991. The English voice still says 1996. Want them to match? Pick original Sega CD dates.
 
 ### Newspaper: 2044 → 2039
 
 ![Before: newspaper date says 2044. After: restored newspaper date says 2039.](media/assets/newspaper-comparison.png)
 
-Japanese dates return both newspaper date elements to 2039. Original Sega CD dates keep 2044.
+Japanese dates: both newspaper dates go back to 2039. Original Sega CD dates: 2044.
 
-Game comparisons use actual emulator captures from graphics QA. Crops remove empty borders and enlarge the original pixels by whole numbers. No game artwork is generated or retouched.
+Every comparison is a real emulator capture from graphics QA. Cropped, scaled up by whole numbers. No generated or retouched game art.
 
 ## Snatcher Patcher
 
@@ -106,13 +106,13 @@ Game comparisons use actual emulator captures from graphics QA. Crops remove emp
 5. Under **04 · Verify, then restore**, select **Verify and patch**. Wait for **Your patched files are ready**.
 6. Download the patched BIN, CUE and verification receipt. Save them in a new folder. Open the CUE in your emulator or compatible player.
 
-Twelve choices give 4,096 combinations: four date controls, five guest groups, the wide-scene crowd, Alice and Lisa. Guest views keep matching dialogue. Miss Money's front and rear stay together. H2O and Gulliver share one choice. Alice includes its required timing. Turning everything off needs no patch, file read or download.
+Twelve choices, 4,096 combinations: four date controls, five guest groups, the wide-scene crowd, Alice and Lisa. Guest views keep matching dialogue. Miss Money's front and rear stay together. H2O and Gulliver share one choice. Alice includes its required timing. Everything off? No patch, no file read, no download.
 
 Save your settings as JSON, import a supported receipt or share a code such as `SP2:xfff`. Local comparison previews include a separate, closed NSFW section. **Identify a patched BIN** checks its data track and shows a known configuration; it does not check audio or change the file. The tool also shows the offline command for your choices.
 
-Your files stay on your computer. Snatcher Patcher verifies the original data, selected components and final data track. Audio and disc timing stay intact. Output filenames and the receipt identify your settings. Changing a setting clears old downloads. No game or BIOS is included.
+Your files stay on your computer. Snatcher Patcher verifies the original data, the selected components and the final data track. Audio and disc timing stay intact. Output filenames and the receipt name your settings. Changing a setting clears old downloads. No game or BIOS included.
 
-[Full instructions](INSTALL.md) · [Offline installer for split-track sets](OFFLINE-INSTALL.md). Keep your originals and back up your saves. Windows, Linux and mobile installation have not been tested.
+[Full instructions](INSTALL.md) · [Offline installer for split-track sets](OFFLINE-INSTALL.md). Keep your originals and back up your saves. Windows, Linux and mobile: untested.
 
 ## Testing
 
@@ -124,10 +124,10 @@ All 4,096 data-track targets passed independent checks and Chromium composition.
 
 ## Before you download
 
-**How much is "Uncut"?** It restores selected artwork, cameos and dates. Some localized content stays. Adult ages remain 18. Optional menus and excluded age or sexualized-minor content are unchanged. The [changelog](CHANGELOG.md) lists the scope.
+**How much is "Uncut"?** Selected artwork, cameos and dates. Some localized content stays. Adult ages remain 18. Optional menus and excluded age or sexualized-minor content are unchanged. The [changelog](CHANGELOG.md) lists the scope.
 
-**Did you change the English script or voices?** Most of the English stays. Selected dates and cameo wording change when enabled. Japanese dates can make the opening and database say 1991 while the original speech says 1996. Choose original Sega CD dates to avoid that mismatch. Fine-tuning individual dates can mix chronologies; the tool marks that state. I kept the recordings unchanged.
+**Did you change the English script or voices?** Barely. Most of the English stays. Selected dates and cameo wording change when enabled. Japanese dates can make the opening and database say 1991 while the original speech says 1996. Choose original Sega CD dates to avoid that mismatch. Fine-tuning individual dates can mix chronologies; the tool marks that state. I kept the recordings unchanged.
 
-**Did you use AI?** Yes. I used AI coding agents for research, code, automated testing and documentation. The restored art comes from the game data, not an image generator. The screenshots are emulator captures. [How it was made](AI-DISCLOSURE.md).
+**Did you use AI?** Yes. AI coding agents for research, code, automated testing and documentation. The restored art comes from the game data, not an image generator. The screenshots are emulator captures. [How it was made](AI-DISCLOSURE.md).
 
 This is an unofficial fan patch with no Konami affiliation. [Credits and references](CREDITS.md) · [Rebuild from source](docs/setup.md) · [Report a bug](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues).
