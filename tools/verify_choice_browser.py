@@ -207,7 +207,7 @@ def verify(candidate,source_bin,source_cue,registry_path,output,engines,exhausti
                         assert not any(p.is_file() for p in downloads.rglob('*'))
                         result['native_download_temps_deleted']=3
                         if ident==choices.DEFAULT_CHOICE_ID:
-                            assert result['whole_bin_sha256']=='cecd268974dd02db7be24332a11e3f6f24c6395f11ae68c717d22d846b024af8'
+                            assert result['whole_bin_sha256']=='a714ceb23615d7417eae9adef004f6c11327f06fc91130d95efec19b571c9dfb'
                         result.update(engine=engine,busy_controls_frozen=busy)
                         report['full_disc_downloads'].append(result);save()
                         key=choices.SETTING_KEYS[0]

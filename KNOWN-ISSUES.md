@@ -8,7 +8,7 @@ Wide-scene costumes are separate from the five interactive guest groups. Each gu
 
 The patch is a partial restoration. Most localization, expanded Act 3, voices, music and adult ages remain. Previously excluded interactions and age changes remain excluded. Plato's Cavern stays because the English dialogue uses that name.
 
-v0.11.1-rc1 changes two files of the default game: the Outer Heaven crowd (DATA_O0) and the Act 2 recap copy of Lisa's artwork (DATA_H09). The earlier ending, credits and normal save/reload evidence covers the rest of the game, not these two fixes. It worked on a U.S. Genesis Model 2 with a Mega EverDrive Pro. That report does not establish a full console playthrough or console save/load acceptance. Other configurations have no console acceptance.
+v0.11.1-rc1 and v0.11.2-rc1 change three files of the default game: the Outer Heaven crowd (DATA_O0), its flashback copy and the recap copy of Lisa's artwork (DATA_H09), and Lisa's crime scene (DATA_F0). The earlier ending, credits and normal save/reload evidence covers the rest of the game, not these fixes. It worked on a U.S. Genesis Model 2 with a Mega EverDrive Pro. That report does not establish a full console playthrough or console save/load acceptance. Other configurations have no console acceptance.
 
 Fresh guest-view checks use documented graphics QA prefixes. They establish rendering, resource use and bound text pools. They do not establish a natural story route or visible dialogue for every configuration.
 

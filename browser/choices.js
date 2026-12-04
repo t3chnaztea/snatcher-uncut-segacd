@@ -13,7 +13,7 @@ const SnatcherChoices = (() => {
   const CHOICE_COUNT=1<<KEYS.length;
   const DEFAULT_CHOICE_ID='x'+(CHOICE_COUNT-1).toString(16).padStart(3,'0');
   const SOURCE = {track1_bytes:131744928,track1_sha1:'1f4164205ed736a0d9a03eb7972868e9aa737d35',track1_sha256:'9592d44b3241b31f36d235acc651bfa9cd2ab9562eadf9aecd86735913f0495d'};
-  const DEFAULT_TARGET = 'a663396026ce71653e0b4beb0b14641edf64f0302d93c28df54de2e2423f04cd';
+  const DEFAULT_TARGET = '91eeb78848afa0e4c2d2898ae94d334208146c05bd431fa10f5f452de7119e0e';
   const fail = message => { throw new Error(message); };
   const hex = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
   const exactKeys = (value, keys) => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).sort().join('|') === [...keys].sort().join('|');

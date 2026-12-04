@@ -4,10 +4,10 @@
 
 Twelve controls provide 4,096 selections. The original-disc selection needs no patch, input read or download. The other selections use combinations of 70 source-relative VCDIFF components. [profiles.json](profiles.json) records component hashes, owned sectors and every expected data-track hash.
 
-v0.11.1-rc1 changes two families. Every selection with wide-scene costumes on now shows the PC Engine seated crowd (DATA_O0). Every selection with Lisa on now also restores the Act 2 recap copy of her artwork (DATA_H09). Selections with both off keep their v0.11.0-rc1 output. The default target is:
+v0.11.2-rc1 changes two families. Every selection with wide-scene costumes on now draws the stage-edge patron's head in front of Isabella (DATA_O0) and converts the Outer Heaven flashback copy of the crowd (DATA_H09). Every selection with Lisa on gets the corrected leg outline and chest in both copies of her artwork (DATA_F0 and DATA_H09). Selections with both off keep their v0.11.1-rc1 output. The default target is:
 
-- Track 1 SHA256: `a663396026ce71653e0b4beb0b14641edf64f0302d93c28df54de2e2423f04cd`.
-- Whole BIN with the reference audio: `cecd268974dd02db7be24332a11e3f6f24c6395f11ae68c717d22d846b024af8`.
+- Track 1 SHA256: `91eeb78848afa0e4c2d2898ae94d334208146c05bd431fa10f5f452de7119e0e`.
+- Whole BIN with the reference audio: `a714ceb23615d7417eae9adef004f6c11327f06fc91130d95efec19b571c9dfb`.
 
 Different audio dumps can produce different whole-disc hashes. The selected data-track checksum identifies the restoration.
 
@@ -15,9 +15,9 @@ Different audio dumps can produce different whole-disc hashes. The selected data
 
 The build derives six families: database dates, Moscow/newspaper captions, Neo Kobe caption, guest views/wide crowd, Alice, and Lisa. Their 76 local states include six shared original states and 70 active components. Each component decodes against the original Track 1 into a compact concatenation of owned sectors.
 
-An independent verifier checked all 56,014 source sectors, 70 decoded components, 6,860 active-family asset comparisons, 570 distinct component-sector parity proofs, and all 4,096 final hashes. It independently placed file bytes and directory-size fields rather than calling the build's overlay function. All sixteen legacy target hashes match.
+An independent verifier checked all 56,014 source sectors, 70 decoded components, 6,860 active-family asset comparisons, 599 distinct component-sector parity proofs, and all 4,096 final hashes. It independently placed file bytes and directory-size fields rather than calling the build's overlay function. All sixteen legacy target hashes match.
 
-The families own 58 disjoint sectors. Alice alone includes its approved extra sector and ISO directory-size change. Duplicate or overlapping ownership, out-of-range sectors, incorrect lengths, changed patches, wrong source and wrong final hashes are rejected. Unchanged portions remain source-exact.
+The families own 69 disjoint sectors. Alice alone includes its approved extra sector and ISO directory-size change. Duplicate or overlapping ownership, out-of-range sectors, incorrect lengths, changed patches, wrong source and wrong final hashes are rejected. Unchanged portions remain source-exact.
 
 ## Browser matrix
 
@@ -51,6 +51,8 @@ Real CLI checks covered settings files, portable codes, legacy configurable-rele
 All 64 combinations of the five guest groups and wide crowd passed resource limits, source guards and independent pose raster comparisons. Selected rear/front poses equal the accepted restoration. With the wide crowd off, disabled poses equal the original. With the wide crowd on, every seated patron rests on its PC Engine view, and a disabled guest keeps that view in place of its turn. Dancer/light animation, protected architecture, palette indices, opacity and priority checks passed.
 
 v0.11.1-rc1 fixes the seated crowd (issue #1). Genesis Plus GX renders of the complete restoration matched the PC Engine seated crowd. Turning each of the five guests changed no pixels outside that guest. The worst frame uses 39 sprites, 13 per scanline and 208 pixels per scanline, inside the 64, 16 and 256 limits. The 32 wide-crowd-off states produce the same DATA_O0 bytes as v0.11.0-rc1. The Lisa recap (DATA_H09 program 13) renders pixel-identical to the restored crime scene.
+
+v0.11.2-rc1 fixes issue #2. Across 3,000 captured frames of the bar scene, the head sprite changed only pixels inside its 16x8 box and no sprite dropped out anywhere else. The flashback (DATA_H09 program 5) now shows the PC Engine crowd. DATA_H09 is shared: the crowd owns its bytes below sector 39 and Lisa owns sector 39 onward, and the verifiers check each side against its own family. Lisa's crime scene and recap still render pixel-identical to each other. The remaining differences from the PC Engine picture are palette rounding.
 
 Before v0.11.1-rc1, fresh native QA captured seven views per combination: 448 captures, including Miss Money's rear view. Those captures were not repeated for the crowd fix. Each capture checked the complete loaded DATA_O0 module, SP13 text pool, visible object/frame-table/sprite pointers and media binding. All 20 audio tracks stayed original. Independent composition matched all 64 baseline Track 1 and whole-BIN hashes.
 

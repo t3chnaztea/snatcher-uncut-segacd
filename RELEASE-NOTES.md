@@ -1,17 +1,18 @@
-# Snatcher Uncut v0.11.1-rc1
+# Snatcher Uncut v0.11.2-rc1
 
-Fixes the Outer Heaven crowd and Lisa's Act 2 flashback ([#1](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues/1)).
+Fixes the three art bugs TheDuke72 found in v0.11.1-rc1 ([#2](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues/2)).
 
-- With wide-scene costumes on, the seated Outer Heaven patrons have their heads and upper bodies back. They now use the PC Engine sprite frames.
-- Lisa's Act 2 flashback shows the restored artwork. The game keeps a second copy of that picture, and the Lisa choice now restores both.
-- Selections with the wide crowd and Lisa both off produce the same game as v0.11.0-rc1. Every other selection, including the default, has a new target hash.
+- Isabella's foot no longer covers the head of the patron at the edge of the Outer Heaven stage. A 16x8 sprite copy of his head now draws in front of her, like on the PC Engine.
+- With wide-scene costumes on, the Outer Heaven flashback shows the PC Engine crowd too. It reads its own copy of the art, and that copy was still stock.
+- Lisa's leg outline is back, and the leftover shirt pixels on her chest are gone. Both the crime scene and the recap get the fix.
+- Selections with the wide crowd and Lisa both off produce the same game as v0.11.1-rc1. The other 3,072 selections, including the default, have new target hashes.
 
 Re-patch your untouched USA dump. Don't apply this over a BIN you already patched. Extract the player ZIP, open `browser/index.html` and pick your untouched USA BIN and CUE. It runs locally. The included Python/xdelta3 installer handles split-track layouts.
 
 ## Known issues
 
 - With wide-scene costumes on, a guest group whose own choice is off keeps its seated view and doesn't turn when you talk to it. Its Sega CD turn art doesn't fit in the scene file anymore.
-- New combinations have no console testing. Before this fix, the default worked on a U.S. Genesis Model 2 with a Mega EverDrive Pro.
+- New combinations have no console testing. Before v0.11.1-rc1, the default worked on a U.S. Genesis Model 2 with a Mega EverDrive Pro.
 - English voices, music, expanded Act 3, adult ages and earlier exclusions are unchanged.
 
 INSTALL.md, VERIFICATION.md and KNOWN-ISSUES.md are in the player ZIP.

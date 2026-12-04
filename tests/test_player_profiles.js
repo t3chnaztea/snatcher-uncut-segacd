@@ -11,8 +11,8 @@ for (const id of app.PROFILE_IDS) {
  const flags = id.match(/[01]/g).map(x => x === '1');
  const settings = {dates: flags[0] ? 'japanese' : 'segacd',cameos: flags[1],alice: flags[2],lisa: flags[3]};
  const noPatch = id === 'd0-c0-a0-l0';
- const target = noPatch ? registry.source.track1_sha256 : id === app.DEFAULT_PROFILE_ID ? 'a663396026ce71653e0b4beb0b14641edf64f0302d93c28df54de2e2423f04cd' : sha('target-' + id);
- const patchHash = id === app.DEFAULT_PROFILE_ID ? '770ca5f696b41db1a2c704fb4f416a6c380eca2e10da7454f6649e2663741593' : sha('patch-' + id);
+ const target = noPatch ? registry.source.track1_sha256 : id === app.DEFAULT_PROFILE_ID ? '91eeb78848afa0e4c2d2898ae94d334208146c05bd431fa10f5f452de7119e0e' : sha('target-' + id);
+ const patchHash = id === app.DEFAULT_PROFILE_ID ? '11230ae147d262550d5fd1a0ef397240764f187d4a8458ed9d15b483c0a3f35a' : sha('patch-' + id);
  registry.profiles.push({id, settings,no_patch:noPatch,target_track1_sha256: target,patch: noPatch ? null : {file:`patches/profiles/${id}.xdelta`,sha256:patchHash}});
  assert.equal(app.profileId(settings), id);
 }

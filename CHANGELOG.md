@@ -1,5 +1,15 @@
 # Changes
 
+## v0.11.2-rc1
+
+Fixes [issue #2](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues/2).
+
+- Outer Heaven: Isabella's foot no longer covers the head of the patron at the stage edge. A 16x8 sprite copy of that head now draws in front of her, as on the PC Engine.
+- Outer Heaven flashback: the game redraws the bar from its own copy of the crowd art in DATA_H09. Wide-scene costumes now convert that copy too.
+- Lisa: her leg outline is back and the leftover dress pixels on her chest are gone, in the crime scene and in the recap.
+
+Wide-scene costumes now also change DATA_H09. The crowd and Lisa own separate sectors of that file.
+
 ## v0.11.1-rc1
 
 Fixes [issue #1](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues/1).

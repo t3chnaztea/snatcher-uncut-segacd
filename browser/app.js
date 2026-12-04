@@ -4,8 +4,8 @@ const SnatcherInstaller = (() => {
   const TRACK_BYTES = 131744928;
   const SOURCE_SHA1 = '1f4164205ed736a0d9a03eb7972868e9aa737d35';
   const SOURCE_SHA256 = '9592d44b3241b31f36d235acc651bfa9cd2ab9562eadf9aecd86735913f0495d';
-  const TARGET_SHA256 = 'a663396026ce71653e0b4beb0b14641edf64f0302d93c28df54de2e2423f04cd';
-  const PATCH_SHA256 = '770ca5f696b41db1a2c704fb4f416a6c380eca2e10da7454f6649e2663741593';
+  const TARGET_SHA256 = '91eeb78848afa0e4c2d2898ae94d334208146c05bd431fa10f5f452de7119e0e';
+  const PATCH_SHA256 = '11230ae147d262550d5fd1a0ef397240764f187d4a8458ed9d15b483c0a3f35a';
   const fail = text => { throw new Error(text); };
   const DEFAULT_PROFILE_ID = 'd1-c1-a1-l1';
   const PROFILE_IDS = [];
