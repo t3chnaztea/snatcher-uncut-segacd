@@ -128,6 +128,6 @@ All 4,096 data-track targets passed independent checks and Chromium composition.
 
 **Did you change the English script or voices?** Barely. Most of the English stays. Selected dates and cameo wording change when enabled. Japanese dates can make the opening and database say 1991 while the original speech says 1996. Choose original Sega CD dates to avoid that mismatch. Fine-tuning individual dates can mix chronologies; the tool marks that state. I kept the recordings unchanged.
 
-**Did you use AI?** Yes. AI coding agents for research, code, automated testing and documentation. The restored art comes from the game data, not an image generator. The screenshots are emulator captures. [How it was made](AI-DISCLOSURE.md).
+**Did you use AI?** Yes. Most of the research, code, automated testing and documentation is AI work. The goal is to keep the artistic intent intact. The restored art comes from the game data, not an image generator. The screenshots are emulator captures. [How it was made](AI-DISCLOSURE.md).
 
 This is an unofficial fan patch with no Konami affiliation. [Credits and references](CREDITS.md) · [Rebuild from source](docs/setup.md) · [Report a bug](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues).
