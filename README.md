@@ -120,6 +120,8 @@ v0.11.2-rc1 fixes the Outer Heaven crowd, its flashback copy and Lisa's artwork.
 
 All 4,096 data-track targets passed independent checks and Chromium composition. Firefox and WebKit each passed 256 pairwise compositions. The browser matrix passed 192 complete disc downloads. The offline matrix passed 256 installs across four layouts. All 64 guest/crowd combinations passed 448 fresh native captures. A fresh source build reproduced every patch and target hash. These checks do not mean every combination received a new full-game playthrough.
 
+Playtesting on real hardware is the most valuable thing you can do for this patch. A phone photo of the screen helps a lot. [How to send a playtest](CONTRIBUTING.md).
+
 [Verification and installer checks](VERIFICATION.md) · [Compatibility and known issues](KNOWN-ISSUES.md).
 
 ## Before you download
