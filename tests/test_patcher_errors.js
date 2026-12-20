@@ -120,7 +120,7 @@ const patch = (bin, cue, options = {}) => app.patch(bin, cue, () => {}, {registr
   const lost = new Error('The requested file could not be read'); lost.name = 'NotReadableError';
   await expectError('file unreadable', () => patch(file('Snatcher.bin', TRACK, track, {fail: lost})), 'FILE_UNREADABLE', /local folder/);
   const bug = await expectError('unexpected', () => patch({name: 'Snatcher.bin', size: TRACK, slice() { throw new TypeError('reading x of undefined'); }}), 'UNEXPECTED', /bug on my end.*open an issue/);
-  assert.match(bug.diagnostic, /^snatcher-uncut-segacd v0\.0\.0-test \| catalog 1\.0\.0 \| .* \| size 1 \| err TypeError: reading x of undefined$/);
+  assert.match(bug.diagnostic, /^snatcher-uncut-segacd v0\.0\.0-test \| catalog 1\.1\.0 \| .* \| size 1 \| err TypeError: reading x of undefined$/);
   assert.ok(!/\n|at .*:\d+:\d+/.test(bug.diagnostic), 'no stack trace in the diagnostic');
   // Specific messages from the existing checks stay plain text, not "a bug on my end".
   assert.equal(app.describeError(new Error('The CUE has an invalid track time.')), null); passed++;

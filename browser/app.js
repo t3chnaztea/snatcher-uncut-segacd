@@ -129,10 +129,9 @@ const SnatcherInstaller = (() => {
   function selectionWarning(id) {
     const P = errorsApi();
     if (!P || HARDWARE_DEFAULTS.includes(id) || id === 'x000' || id === 'd0-c0-a0-l0') return null;
-    const warning = P.betaWarning([/^x/.test(id) ? `Your selection (SP2:${id})` : `Your selection (${id})`], 'emulator captures and checksum checks');
-    // Catalog text says "untick them"; here the console-tested choice is the all-on default.
-    warning.next = 'For a real console, use the default: every restoration on, Japanese dates. Keep this selection if you\'re testing.';
-    return warning;
+    // The console-tested choice is the all-on default, so the advice names it.
+    return P.betaWarning([/^x/.test(id) ? `Your selection (SP2:${id})` : `Your selection (${id})`], 'emulator captures and checksum checks',
+      'For a real console, use the default: every restoration on, Japanese dates. Keep this selection if you\'re testing.');
   }
   async function digest(algorithm, bytes) {
     if (!globalThis.crypto?.subtle) fail('This browser cannot verify files here. Use the offline installer.');
