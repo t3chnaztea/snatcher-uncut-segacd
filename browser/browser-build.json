@@ -2,10 +2,10 @@
   "engine_repository": "https://github.com/marcrobledo/RomPatcher.js",
   "engine_commit": "4f17297cd1dc0835a0b0747497fa15f5f63f1623",
   "registry_format": 2,
-  "profile_registry_sha256": "207a75af53a7bda8f4e39df126b127dee71b55170384c3e1004a751a23626f5d",
+  "profile_registry_sha256": "3a885cdb8a0fc7a984b322971f8b4499f420162f23deaff7dccb853a1a0de275",
   "profiles": {
     "format": 2,
-    "version": "v0.11.2-rc1",
+    "version": "v0.11.3-rc1",
     "default_profile": "xfff",
     "source": {
       "track1_bytes": 131744928,
@@ -5102,8 +5102,8 @@
   "files": {
     "app.js": "1cab9d623f126d5d0a03321d7ad8c07706af7851ded990b5ba8f7629d3a7e991",
     "choices.js": "98171175ae130688920db2d2bf5a554a41b53666220a5070ddab919e6f33fcbe",
-    "index.html": "8ade12c46d925dddf961d68a17a4c75fd89497d1592a6897499c94a1b82b0d5e",
-    "patch-data.js": "0bb9fec84d352cd26002d67956f8b91861368a4482320cde166ef5fbcb993094",
+    "index.html": "621d373c8a83a70363620891e5270fd9b796262b7e1e0039e81aeb0d652a77dd",
+    "patch-data.js": "33cd9ee3400fcc8c587e0d18f702e27d21dd3f41ee36b1cddb396156cfa0089a",
     "patcher-errors.js": "ce9587cea2a4bd50dc3a6c93fba4475e907ee6f7f1a1f73d8ce660a1b8634400",
     "previews/alice-dog-comparison-NSFW.png": "4cfeb1aa641ba151156b9c467b8293105dbdea0c2b38b56a868e589cd05b159c",
     "previews/costume-gallery.png": "867f2184dfad708fed9624e88e1d59ffbdb8ef3085d9823e24bc7217ed78d31d",

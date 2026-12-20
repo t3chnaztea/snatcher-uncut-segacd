@@ -1,18 +1,18 @@
-# Snatcher Uncut v0.11.2-rc1
+# Snatcher Uncut v0.11.3-rc1
 
-Fixes the three art bugs TheDuke72 found in v0.11.1-rc1 ([#2](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues/2)).
+Snatcher Patcher now tells you what's wrong with your file and how to fix it. The game is the same as v0.11.2-rc1.
 
-- Isabella's foot no longer covers the head of the patron at the edge of the Outer Heaven stage. A 16x8 sprite copy of his head now draws in front of her, like on the PC Engine.
-- With wide-scene costumes on, the Outer Heaven flashback shows the PC Engine crowd too. It reads its own copy of the art, and that copy was still stock.
-- Lisa's leg outline is back, and the leftover shirt pixels on her chest are gone. Both the crime scene and the recap get the fix.
-- Selections with the wide crowd and Lisa both off produce the same game as v0.11.1-rc1. The other 3,072 selections, including the default, have new target hashes.
+- Pick the wrong file and you get its name and a fix: an archive, a CHD, an ISO, a lone CUE, Track 02, a trimmed or already patched BIN, the wrong region.
+- Every error links to its row in the new [troubleshooting table](https://github.com/t3chnaztea/snatcher-uncut-segacd#troubleshooting).
+- Wrong size or checksum? The error quotes the Track 1 entry for Redump disc 20559, so you can compare your dump.
+- Pick anything other than the default and you get a warning. Only the all-on default worked on a console. The other choices passed emulator captures and checksum checks.
+- If something breaks that's my bug, you get one line to copy into an issue. It has no file names or paths.
 
-Re-patch your untouched USA dump. Don't apply this over a BIN you already patched. Extract the player ZIP, open `browser/index.html` and pick your untouched USA BIN and CUE. It runs locally. The included Python/xdelta3 installer handles split-track layouts.
+All 4,096 target hashes match v0.11.2-rc1. If you already patched with v0.11.2-rc1, you don't need to patch again.
 
 ## Known issues
 
-- With wide-scene costumes on, a guest group whose own choice is off keeps its seated view and doesn't turn when you talk to it. Its Sega CD turn art doesn't fit in the scene file anymore.
-- New combinations have no console testing. Before v0.11.1-rc1, the default worked on a U.S. Genesis Model 2 with a Mega EverDrive Pro.
-- English voices, music, expanded Act 3, adult ages and earlier exclusions are unchanged.
+- With wide-scene costumes on, a guest group whose own choice is off keeps its seated view and doesn't turn when you talk to it.
+- New combinations have no console testing. The default worked on a U.S. Genesis Model 2 with a Mega EverDrive Pro.
 
 INSTALL.md, VERIFICATION.md and KNOWN-ISSUES.md are in the player ZIP.

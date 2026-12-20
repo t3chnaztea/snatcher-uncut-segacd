@@ -1,5 +1,16 @@
 # Changes
 
+## v0.11.3-rc1
+
+Snatcher Patcher explains bad input files. The game output is the same as v0.11.2-rc1: every one of the 4,096 target hashes is unchanged.
+
+- A wrong file gets a named error and a fix: archives, CHD/ECM, 2048-byte ISOs, a lone CUE, a later track of a split set, empty or truncated files, web pages, the wrong region or game, an already patched BIN and a bad checksum.
+- Each error links to its row in the README troubleshooting table.
+- The size and checksum errors quote the Redump disc 20559 Track 1 entry.
+- Picking choices other than the console-tested default shows a warning that they passed emulator and checksum checks only.
+- An unexpected failure shows one copyable diagnostic line for a bug report. It holds no file names or paths.
+- The browser tool adds `browser/patcher-errors.js`, a vendored copy of the shared error catalog (1.1.0).
+
 ## v0.11.2-rc1
 
 Fixes [issue #2](https://github.com/t3chnaztea/snatcher-uncut-segacd/issues/2).

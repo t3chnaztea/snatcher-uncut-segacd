@@ -27,8 +27,8 @@ Pick your restorations in **Snatcher Patcher**. A preset, or every date, guest v
 
 
 <p align="center">
-  <a href="https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.2-rc1/snatcher-uncut-player-v0.11.2-rc1.zip"><strong>Download Snatcher Patcher</strong></a><br>
-  Free · v0.11.2-rc1 · 12 choices · You'll need your own USA disc dump<br>
+  <a href="https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.3-rc1/snatcher-uncut-player-v0.11.3-rc1.zip"><strong>Download Snatcher Patcher</strong></a><br>
+  Free · v0.11.3-rc1 · 12 choices · You'll need your own USA disc dump<br>
   The default restoration worked on my U.S. Genesis Model 2 with a Mega EverDrive Pro.<br>Other combinations: not tested on a console yet.<br><br>
   <a href="#see-the-changes">See the changes</a>
 </p>
@@ -99,7 +99,7 @@ Every comparison is a real emulator capture from graphics QA. Cropped, scaled up
 
 ![Snatcher Patcher with presets, twelve individual choices and numbered BIN/CUE steps.](media/assets/patcher-desktop.png)
 
-1. [Download the player ZIP](https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.2-rc1/snatcher-uncut-player-v0.11.2-rc1.zip). Extract the entire folder.
+1. [Download the player ZIP](https://github.com/t3chnaztea/snatcher-uncut-segacd/releases/download/v0.11.3-rc1/snatcher-uncut-player-v0.11.3-rc1.zip). Extract the entire folder.
 2. Open `browser/index.html` in your browser.
 3. Under **01 · Restoration settings**, choose a preset. Open **Fine-tune dates and cameo groups** for individual choices.
 4. Under **02 · Original disc BIN**, choose your untouched USA BIN. Under **03 · Matching CUE**, choose the CUE from the same dump.
