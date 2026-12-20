@@ -84,6 +84,18 @@ to local native states and golden screenshots. Those files are deliberately
 excluded from GitHub. A clean clone does not recreate the old acceptance run
 merely by running the build or its packaging verifier.
 
+Patcher error handling has its own synthetic tests. The first command runs every
+bad-input case through `browser/app.js`, then the vendored catalog self-test.
+The second checks the error box in Chromium.
+
+```sh
+node tests/test_patcher_errors.js
+python3 -m pytest tests/test_patcher_errors_ui.py -q
+```
+
+`browser/patcher-errors.js` is a vendored copy of the shared catalog. Don't edit
+it here; change the canonical copy and copy it in again.
+
 Full-game verification used a separate controller session and normal in-game
 save/reload checks. Diagnostic captures and emulator states remain private.
 Read ../KNOWN-ISSUES.md for the accepted scope and separate hardware limits.
