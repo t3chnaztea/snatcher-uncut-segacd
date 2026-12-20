@@ -52,7 +52,7 @@ def assemble(engine: Path, patch: Path | None, output: Path, registry: Path | No
     source = root / "release" / "installer"
     if not source.is_dir():
         source = root / "browser"
-    templates = ('index.html', 'style.css', 'choices.js', 'app.js')
+    templates = ('index.html', 'style.css', 'choices.js', 'app.js', 'patcher-errors.js')
     if any((source / name).is_symlink() or not (source / name).is_file() for name in templates):
         raise ValueError("Installer templates are missing or unsafe")
     previews = ('costume-gallery.png', 'moscow-comparison.png', 'newspaper-comparison.png',
