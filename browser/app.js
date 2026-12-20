@@ -75,8 +75,8 @@ const SnatcherInstaller = (() => {
       for (const row of registry.profiles) if (!row.no_patch) patched.push({label: `Snatcher Uncut output (profile ${row.id})`, bytes: TRACK_BYTES, sha256: row.target_track1_sha256});
     }
     P.configure({project: 'snatcher-uncut-segacd', version: registry?.version || 'unknown', repo: REPO, troubleshootingUrl: HELP,
-      release: 'the USA Sega CD release of Snatcher (T-95035)', redump: null,
-      accepted: [{label: 'Track 1', bytes: TRACK_BYTES, sha1: SOURCE_SHA1, sha256: SOURCE_SHA256}],
+      release: 'Snatcher (USA) for Sega CD (T-95035)', redump: {url: 'http://redump.org/disc/20559/', title: 'Snatcher (USA)'},
+      accepted: [{label: 'Track 1', bytes: TRACK_BYTES, crc32: '13ad0387', md5: '8a4f5185fa0754e073e331bebd91bbb4', sha1: SOURCE_SHA1, sha256: SOURCE_SHA256}],
       patched, known: [EUROPE], headerIds: [HEADER_ID], extensions: ['bin', 'cue']});
     return P;
   }

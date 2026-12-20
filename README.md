@@ -137,12 +137,12 @@ Snatcher Patcher checks your file before it reads the whole thing. Each error li
 | <a id="split-track"></a>That's Track 02 (or later) of a split-track set | Pick the BIN with "Track 01" in its name and leave the CUE empty. That patches the data track only. For a playable split set, use the [offline installer](OFFLINE-INSTALL.md). |
 | <a id="empty-file"></a>That file is empty | The copy or download didn't finish. Copy it again. |
 | <a id="wrong-file"></a>That's a web page or PDF | You saved a page, not the game. Use your own clean dump. |
-| <a id="too-small"></a>Smaller than the clean dump | Track 1 is 131,744,928 bytes. Smaller means trimmed, compressed or incomplete. |
+| <a id="too-small"></a>Smaller than the clean dump | Track 1 is 131,744,928 bytes, matching [Redump disc 20559](http://redump.org/disc/20559/). Smaller means trimmed, compressed or incomplete. |
 | <a id="too-large"></a>Bigger than the clean dump | The BIN must be whole 2352-byte sectors and under 1 GiB. Bigger means another format or extra data. Check it against the checksums. |
 | <a id="already-patched"></a>Already patched | Use it directly. To change choices, patch your clean original instead. |
-| <a id="wrong-region"></a>Wrong region | The patcher only takes the USA Sega CD release (T-95035). The European Mega-CD release (T-95035-05) has a different Track 1. |
+| <a id="wrong-region"></a>Wrong region | The patcher only takes Snatcher (USA) for Sega CD (T-95035). The European Mega-CD release (T-95035-05) has a different Track 1. |
 | <a id="wrong-game"></a>Header says another game | Wrong disc. The header should say T-95035. |
-| <a id="checksum-mismatch"></a>Right size, wrong checksum | Bad dump or a modified file. Track 1 needs SHA-1 `1f4164205ed736a0d9a03eb7972868e9aa737d35`. Re-dump and compare. |
+| <a id="checksum-mismatch"></a>Right size, wrong checksum | Bad dump or a modified file. Track 1 needs SHA-1 `1f4164205ed736a0d9a03eb7972868e9aa737d35` (CRC32 `13ad0387`), the [Redump](http://redump.org/disc/20559/) Track 1. Re-dump and compare. |
 | <a id="beta-options"></a>Beta options are on | Only the all-on default worked on a console. Other choices passed emulator captures and checksum checks. Fine for testing. |
 | <a id="out-of-memory"></a>Ran out of memory | Close other tabs. Use desktop Chrome or Firefox. |
 | <a id="mobile-browser"></a>Phone or tablet | Use a computer. |

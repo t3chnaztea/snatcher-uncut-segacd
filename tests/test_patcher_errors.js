@@ -84,12 +84,12 @@ const patch = (bin, cue, options = {}) => app.patch(bin, cue, () => {}, {registr
   await expectError('split audio track', () => patch(file('Snatcher (USA) (Track 02).bin', 1164240)), 'SPLIT_TRACK', /Track 02 of a split-track set.*"Track 01".*leave the CUE field empty.*offline installer/);
 
   // Size.
-  await expectError('too small', () => patch(file('Snatcher.bin', 2352 * 100, segaHead())), 'TOO_SMALL', /235,200 bytes.*131,744,928 bytes.*SHA-1 1f4164205ed736a0d9a03eb7972868e9aa737d35/);
+  await expectError('too small', () => patch(file('Snatcher.bin', 2352 * 100, segaHead())), 'TOO_SMALL', /235,200 bytes.*131,744,928 bytes.*Redump entry for Snatcher \(USA\) for Sega CD \(T-95035\) \(http:\/\/redump\.org\/disc\/20559\/\).*SHA-1 1f4164205ed736a0d9a03eb7972868e9aa737d35, CRC32 13ad0387/);
   await expectError('too large', () => patch(file('Snatcher.bin', 1073741824 + 2352, segaHead())), 'TOO_LARGE', /bigger than the clean dump/);
   await expectError('odd size', () => patch(file('Snatcher.bin', TRACK + 7, segaHead())), 'TOO_LARGE', /131,744,935 bytes/);
 
   // Header: Europe Mega-CD and another Sega CD game.
-  await expectError('europe header', () => patch(file('Snatcher (Europe).bin', TRACK, segaHead({system: 'SEGA MEGA DRIVE '}))), 'WRONG_REGION', /European Mega-CD \(T-95035-05\).*USA Sega CD release/);
+  await expectError('europe header', () => patch(file('Snatcher (Europe).bin', TRACK, segaHead({system: 'SEGA MEGA DRIVE '}))), 'WRONG_REGION', /European Mega-CD \(T-95035-05\).*Snatcher \(USA\) for Sega CD \(T-95035\).*redump\.org\/disc\/20559/);
   await expectError('other game', () => patch(file('Other.bin', TRACK, segaHead({product: 'GM T-12345 -00  '}))), 'WRONG_GAME', /T-12345 SEGA GENESIS/);
   assert.ok(PatcherErrors.config.known.some(k => k.sha1 === 'cd1c35713c57936e9a268df3fa3a1e93b395db0a'), 'Europe Track 1 SHA-1 is a known wrong region');
 
@@ -137,9 +137,11 @@ const patch = (bin, cue, options = {}) => app.patch(bin, cue, () => {}, {registr
   assert.equal(app.selectionWarning(app.DEFAULT_PROFILE_ID), null);
   assert.equal(app.selectionWarning('d0-c1-a1-l1').code, 'BETA_OPTIONS'); passed += 5;
 
-  // Text rules: no Redump wording before the pins are checked, no game sources, no dashes.
+  // Text rules: Redump wording only from the verified entry, no game sources, no dashes.
   const all = seen.join('\n');
-  assert.ok(!/redump/i.test(all), 'no Redump wording yet');
+  // Redump wording only where the catalog quotes the verified entry for Track 1.
+  for (const line of seen) if (/redump/i.test(line)) assert.match(line, /Redump entry for Snatcher \(USA\) for Sega CD \(T-95035\) \(http:\/\/redump\.org\/disc\/20559\/\)/);
+  assert.ok(seen.some(line => /redump\.org\/disc\/20559/.test(line)), 'size and checksum errors quote the Redump entry');
   assert.ok(!/archive\.org|vimm|myrient|romsfun|download (the|a) (game|rom|iso)/i.test(all), 'no game sources');
   assert.ok(!/[\u2013\u2014]/.test(all), 'no en or em dashes');
   console.log(JSON.stringify({status: 'pass', patcher_error_checks: passed}));
